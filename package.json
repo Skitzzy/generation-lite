@@ -14,6 +14,7 @@
     "verify": "bun src/verify-local.ts",
     "test": "bun src/verify-local.ts",
     "update": "bun src/updater-cli.ts",
+    "voice:setup": "bun src/voice/voice-setup-cli.ts",
     "upstream": "bun src/upstream.ts"
   },
   "dependencies": {

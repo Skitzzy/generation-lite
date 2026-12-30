@@ -2,6 +2,7 @@ import * as React from "react";
 import { Button } from "@ui-sdk/react/button";
 import { Input } from "@ui-sdk/react/input";
 import { formatShortDate, type ChatItem, type HealthInfo } from "./types.ts";
+import { VoiceMicButton } from "./VoiceMicButton.tsx";
 
 interface ChatViewProps {
   readonly messages: readonly ChatItem[];
@@ -110,6 +111,13 @@ export function ChatView({ messages, health, onSendMessage }: ChatViewProps): Re
               onValueChange={(value) => setDraft(value)}
               placeholder="Message local orchestrator or run /ticket, /note, /skills..."
               aria-label="Chat message"
+            />
+            <VoiceMicButton
+              disabled={sending}
+              onTranscript={(text) => {
+                setDraft((prev) => (prev.trim() ? `${prev.trim()} ${text}` : text));
+                inputRef.current?.focus();
+              }}
             />
             <Button className="gl-btn gl-btn-lit" type="submit" disabled={sending}>
               Send

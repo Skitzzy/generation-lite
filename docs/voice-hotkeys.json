@@ -1,0 +1,60 @@
+{
+  "linux": {
+    "defaultShortcut": "Super+V",
+    "avoidedConflict": "Preserves Ctrl+V standard paste; uses Super+V as global toggle-to-dictate.",
+    "compositors": [
+      {
+        "name": "Niri",
+        "configPath": "~/.config/niri/config.kdl",
+        "snippet": "binds {\n    Mod+V { spawn \"bun\" \"{{HELPER_PATH}}\"; }\n}"
+      },
+      {
+        "name": "Hyprland",
+        "configPath": "~/.config/hypr/hyprland.conf",
+        "snippet": "bind = SUPER, V, exec, bun \"{{HELPER_PATH}}\""
+      },
+      {
+        "name": "GNOME",
+        "configPath": "Settings -> Keyboard -> View and Customize Shortcuts -> Custom Shortcuts",
+        "snippet": "Name: Generation Lite Voice\nCommand: bun \"{{HELPER_PATH}}\"\nShortcut: Super+V"
+      },
+      {
+        "name": "KDE Plasma",
+        "configPath": "System Settings -> Shortcuts -> Add New -> Command or Script",
+        "snippet": "Command: bun \"{{HELPER_PATH}}\"\nShortcut: Meta+V"
+      }
+    ]
+  },
+  "darwin": {
+    "defaultShortcut": "Option+V (or Cmd+Shift+V)",
+    "avoidedConflict": "Avoids Cmd+V so normal macOS clipboard paste is never hijacked.",
+    "compositors": [
+      {
+        "name": "Hammerspoon",
+        "configPath": "~/.hammerspoon/init.lua",
+        "snippet": "hs.hotkey.bind({\"alt\"}, \"v\", function()\n  hs.task.new(\"bun\", nil, {\"{{HELPER_PATH}}\"}):start()\nend)"
+      },
+      {
+        "name": "Apple Shortcuts",
+        "configPath": "Shortcuts.app -> New Shortcut -> Run Shell Script -> Details -> Add Keyboard Shortcut",
+        "snippet": "Script: bun \"{{HELPER_PATH}}\"\nKeyboard Shortcut: Option+V or Cmd+Shift+V"
+      }
+    ]
+  },
+  "win32": {
+    "defaultShortcut": "Win+Alt+V (or Ctrl+Alt+V)",
+    "avoidedConflict": "Avoids Win+V (Windows Clipboard History) and Ctrl+V (standard paste).",
+    "compositors": [
+      {
+        "name": "AutoHotkey v2",
+        "configPath": "%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\generation-lite-voice.ahk",
+        "snippet": "#Requires AutoHotkey v2.0\n#!v::Run('powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File \"{{HELPER_PATH}}\"', , 'Hide')\n^!v::Run('powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File \"{{HELPER_PATH}}\"', , 'Hide')"
+      },
+      {
+        "name": "PowerShell Direct Test",
+        "configPath": "PowerShell",
+        "snippet": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"{{HELPER_PATH}}\""
+      }
+    ]
+  }
+}

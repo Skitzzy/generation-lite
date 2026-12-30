@@ -1,5 +1,5 @@
 {
-  "count": 18,
+  "count": 19,
   "skills": [
     {
       "name": "ask-then-build",
@@ -36,6 +36,12 @@
       "category": "Engineering",
       "description": "Structure reversible A/B experiments with sticky variant selection and clear decision criteria.",
       "path": "skills/feature-ab-testing/SKILL.md"
+    },
+    {
+      "name": "local-voice-stt",
+      "category": "Engineering",
+      "description": "Set up hardware-matched local speech-to-text (zero API keys) and a global Super+V / Option+V / Win+Alt+V voice-to-paste hotkey.",
+      "path": "skills/local-voice-stt/SKILL.md"
     },
     {
       "name": "milestone-review",

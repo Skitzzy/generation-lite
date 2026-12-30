@@ -6,6 +6,7 @@ import { processOrchestratorMessage } from "./orchestrator.ts";
 import { listBundledSkills, readBundledSkill } from "./skills.ts";
 import { createUpdateController, RESTART_EXIT_CODE, type UpdateController } from "./updater.ts";
 import { handleUpdateRoute } from "./updater-routes.ts";
+import { handleVoiceRoute } from "./voice/voice-routes.ts";
 
 export interface ServerConfig {
   readonly baseDir: string;
@@ -328,6 +329,8 @@ export function startGenerationServer(config: ServerConfig): {
     port: config.port,
     async fetch(req: Request): Promise<Response> {
       const url = new URL(req.url);
+      const voiceRes = await handleVoiceRoute(config.baseDir, req, url, config.host);
+      if (voiceRes) return voiceRes;
       const guardRes = validateMutationRequest(req, config.host);
       if (guardRes) return guardRes;
       const staticRes = handleStaticRoute(config.baseDir, req, url);

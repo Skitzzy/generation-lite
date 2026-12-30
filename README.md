@@ -26,7 +26,7 @@ On first launch, Generation Lite automatically creates a fresh local SQLite data
 - **Local Ticket Board:** Track active, open, review, and completed work across Spaces.
 - **Local Orchestrator Chat:** Command-driven workspace assistant (`/status`, `/ticket`, `/note`, `/skills`) running 100% offline.
 - **Space Primitives:** Dedicated local note stores for **Brain**, **Health**, **Music**, and **Projects**.
-- **18 Bundled General Workflows (`skills/`):** Self-contained engineering, second-brain, writing, research, UI craft, remote access, and upstream contribution playbooks ready for your AI agent to read and run locally.
+- **19 Bundled General Workflows (`skills/`):** Self-contained engineering, second-brain, writing, research, UI craft, remote access, and upstream contribution playbooks ready for your AI agent to read and run locally.
 - **Local SQLite Privacy:** Zero cloud accounts, zero remote databases, zero telemetry, zero external CDN requests.
 
 ## Access From Your Phone (Free, Self-Hosted)
@@ -38,6 +38,24 @@ Generation Lite listens only on `127.0.0.1:3140` by default. When you want to re
 - **Tailscale ($0/mo, no domain needed):** Fastest zero-domain private mesh alternative if you do not own a domain yet.
 
 See [AI-SETUP-GUIDE.md](./AI-SETUP-GUIDE.md) or [`skills/remote-phone-access/SKILL.md`](./skills/remote-phone-access/SKILL.md) for the guided setup walkthrough.
+
+## Local Voice Speech-to-Text & Global Hotkey
+
+Dictate straight into Generation Lite Chat (mic button or `Alt+V`) or into **any focused app on your desktop** with 100% local, zero-API-key speech-to-text matched to your machine's hardware:
+
+```bash
+# Probe GPU/RAM/CPU and print the optimal local STT model & install steps
+bun run voice:setup
+
+# Download the recommended quantized model into data/voice/models/
+bun run voice:setup --download-model
+
+# Install the global voice-to-paste helper script and print OS keybind snippets
+bun run voice:setup --install-hotkey
+```
+
+- **Hardware-aware model selection:** Apple Silicon Metal (`large-v3-turbo` on 16GB+, `small`/`medium` on 8–12GB), NVIDIA CUDA (`large-v3-turbo` on 8GB+ VRAM, `small`/`medium` on 4–6GB), AMD Vulkan/ROCm or CPU-only (`ggml-small-q5_1` / `ggml-base-q5_1`).
+- **Global conflict-safe shortcuts:** Linux `Super+V` (Niri, Hyprland, GNOME, KDE), macOS `Option+V` / `Cmd+Shift+V` (keeps `Cmd+V`), Windows `Win+Alt+V` / `Ctrl+Alt+V` (keeps `Win+V` Clipboard History).
 
 ## Automatic Updates
 
@@ -94,7 +112,7 @@ generation-lite/
 ├── .github/         # Issue and pull request templates
 ├── package.json
 ├── public/          # Pre-built zero-CDN browser bundle (app.js, app.css)
-├── skills/          # 18 standalone general workflows (SKILL.md + INDEX.json)
+├── skills/          # 19 standalone general workflows (SKILL.md + INDEX.json)
 └── src/
     ├── cli-init.ts      # Workspace + SQLite initializer
     ├── db.ts            # Local SQLite store (bun:sqlite)
@@ -107,6 +125,7 @@ generation-lite/
     ├── updater-routes.ts # Update status, apply, and settings endpoints
     ├── upstream.ts      # Privacy-scrubbed GitHub issues & PR helper
     ├── verify-local.ts  # Self-contained black-box verification
+    ├── voice/           # Hardware-aware local STT, /api/voice/* routes, and global hotkey templates
     └── ui/              # React 19 + @ui-sdk/react interface
 ```
 

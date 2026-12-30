@@ -55,9 +55,9 @@ Follow these steps end-to-end in order without stopping. Confirm each step passe
    ```
    *(If you fell back to port `3141`, replace `3140` with `3141` in the URL above.)*
 4. Tell the user to open **http://127.0.0.1:3140** (or their fallback port) in their browser.
-5. **Register the 18 bundled skills for your AI agent:**
+5. **Register the 19 bundled skills for your AI agent:**
    - Every workflow lives under `skills/<name>/SKILL.md` with a machine-readable catalog at `skills/INDEX.json`.
-   - **Antigravity:** Copy (or link) the `skills/*` folders into the project's `.agents/skills/` directory or your global `~/.gemini/antigravity/skills/` directory so Antigravity discovers all 18 skills automatically:
+   - **Antigravity:** Copy (or link) the `skills/*` folders into the project's `.agents/skills/` directory or your global `~/.gemini/antigravity/skills/` directory so Antigravity discovers all 19 skills automatically:
      - **macOS / Linux:** `mkdir -p .agents/skills && cp -R skills/*/ .agents/skills/` (or copy into `~/.gemini/antigravity/skills/`)
      - **Windows (PowerShell):** `New-Item -ItemType Directory -Force .agents\skills | Out-Null; Get-ChildItem skills -Directory | ForEach-Object { Copy-Item $_.FullName -Destination .agents\skills -Recurse -Force }`
    - **Claude Code / Codex / Cursor:** Point the agent at `skills/INDEX.json` and read `skills/<name>/SKILL.md` before starting matching tasks.
@@ -137,7 +137,28 @@ Use this whenever the user wants a free shareable HTTPS URL for static HTML page
 
 ---
 
-## Step 6 — Report Bugs or Contribute Upstream (Optional)
+## Step 6 — Optional Local Voice Speech-to-Text & Global Hotkey
+
+Proactively ask the user after setup:
+
+> *"Want to enable 100% local speech-to-text tuned to your hardware with a global Super+V / Option+V / Win+Alt+V dictation shortcut?"*
+
+If yes, read [`skills/local-voice-stt/SKILL.md`](./skills/local-voice-stt/SKILL.md) and run:
+
+```bash
+# Detect hardware (Apple Silicon Metal, NVIDIA CUDA, AMD Vulkan, or CPU) and recommended model
+bun run voice:setup
+
+# Download the quantized local model (zero API keys)
+bun run voice:setup --download-model
+
+# Generate the global voice-to-paste script + OS keybind snippets (Niri/Hyprland/GNOME/KDE, macOS, Windows)
+bun run voice:setup --install-hotkey
+```
+
+---
+
+## Step 7 — Report Bugs or Contribute Upstream (Optional)
 
 If the user hits a bug or wants to contribute an improvement to `Skitzzy/generation-lite`, use the built-in `upstream` helper (which scrubs local paths, emails, API keys, and private IPs before previewing) and follow [`skills/contribute-upstream/SKILL.md`](./skills/contribute-upstream/SKILL.md):
 
