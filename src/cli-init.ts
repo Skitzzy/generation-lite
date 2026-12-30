@@ -41,6 +41,9 @@ function main(): void {
   console.log(`  Workflows: ${skillCount} bundled skills`);
   console.log(`  Seeded   : ${seeded ? "starter workspace created" : "existing database preserved"}`);
   console.log(`  Totals   : ${stats.tickets} tickets, ${stats.notes} notes, ${stats.messages} messages`);
+  console.log("  Skills   : Copy skills/* into .agents/skills/ or ~/.gemini/antigravity/skills/ for Antigravity.");
+  console.log("  Phone tip: Read AI-SETUP-GUIDE.md to set up free own-Cloudflare Tunnel + Access phone access.");
+  console.log('  Upstream : Run "bun run upstream list-issues" or "bun run upstream report-bug --title ... --body ...".');
 }
 
 main();

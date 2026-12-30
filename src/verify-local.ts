@@ -31,7 +31,16 @@ async function run(): Promise<void> {
       skillCount: number;
     };
     assertCondition(health.ok === true, "GET /api/health must return ok=true");
-    assertCondition(health.skillCount >= 15, `Expected >= 15 bundled skills, got ${health.skillCount}`);
+    assertCondition(health.skillCount === 18, `Expected 18 bundled skills, got ${health.skillCount}`);
+
+    const skillsRes = (await (await fetch(`${origin}/api/skills`)).json()) as {
+      count: number;
+      skills: readonly { readonly name: string }[];
+    };
+    const skillNames = new Set(skillsRes.skills.map((s) => s.name));
+    assertCondition(skillsRes.count === 18, `Expected 18 skills from /api/skills, got ${skillsRes.count}`);
+    assertCondition(skillNames.has("contribute-upstream"), "Missing contribute-upstream bundled skill");
+    assertCondition(skillNames.has("remote-phone-access"), "Missing remote-phone-access bundled skill");
 
     const created = (await (
       await fetch(`${origin}/api/tickets`, {

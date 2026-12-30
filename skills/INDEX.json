@@ -1,5 +1,5 @@
 {
-  "count": 16,
+  "count": 18,
   "skills": [
     {
       "name": "ask-then-build",
@@ -20,6 +20,12 @@
       "path": "skills/codebase-improvement/SKILL.md"
     },
     {
+      "name": "contribute-upstream",
+      "category": "Engineering",
+      "description": "List open issues, preview privacy-scrubbed bug reports, and open verified PRs on Skitzzy/generation-lite via your own gh auth.",
+      "path": "skills/contribute-upstream/SKILL.md"
+    },
+    {
       "name": "decision-comparison",
       "category": "Engineering",
       "description": "Compare competing technical, vendor, or purchase options with honest baselines and exact numbers.",
@@ -36,6 +42,12 @@
       "category": "Engineering",
       "description": "Execute multi-stage plans as reviewed milestones with an explicit verification gate before moving on.",
       "path": "skills/milestone-review/SKILL.md"
+    },
+    {
+      "name": "remote-phone-access",
+      "category": "Engineering",
+      "description": "Set up free private phone access to local Generation Lite and static exports on your own Cloudflare or Tailscale account.",
+      "path": "skills/remote-phone-access/SKILL.md"
     },
     {
       "name": "second-brain-capture",

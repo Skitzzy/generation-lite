@@ -7,18 +7,23 @@
 
 ## Agent Instructions
 
-Follow these steps in order. Confirm each step passes before moving to the next.
+Follow these steps end-to-end in order without stopping. Confirm each step passes before moving to the next.
 
-### Step 1 — Check Prerequisites
+### Step 1 — Check Prerequisites (Windows PowerShell, macOS, Linux)
 
 1. Verify Git and Bun are installed:
    ```bash
    git --version
    bun --version
    ```
-2. If `bun` is missing, install it using the official installer for the user's OS:
+2. If `git` is missing, install it for the user's OS (`winget install Git.Git` on Windows, `xcode-select --install` or `brew install git` on macOS, or the system package manager on Linux).
+3. If `bun` is missing, install it using the official installer for the user's OS:
    - **macOS / Linux:** `curl -fsSL https://bun.sh/install | bash`
    - **Windows (PowerShell):** `powershell -c "irm bun.sh/install.ps1 | iex"`
+4. **Reload `PATH` immediately after installing Bun** so subsequent commands find `bun` in the same shell session (add `~/.bun/bin` on macOS/Linux or `$env:USERPROFILE\.bun\bin` on Windows):
+   - **macOS / Linux:** `export PATH="$HOME/.bun/bin:$PATH"`
+   - **Windows (PowerShell):** `$env:PATH = "$env:USERPROFILE\.bun\bin;$env:PATH"`
+5. Re-run `git --version` and `bun --version` to confirm both tools respond cleanly.
 
 ### Step 2 — Install & Initialize Local SQLite Workspace
 
@@ -32,21 +37,30 @@ Follow these steps in order. Confirm each step passes before moving to the next.
    ```
 3. Run the built-in black-box verification script to confirm everything works on this OS:
    ```bash
-   bun run test
+   bun run verify
    ```
 
-### Step 3 — Start Generation Lite & Verify Health
+### Step 3 — Start Generation Lite in Background & Verify Health (Cross-OS)
 
-1. Start the local server:
+1. Start Generation Lite as a **background / daemon process** so it never blocks your terminal shell:
+   - **AI agent with background/daemon mode (Antigravity / Claude Code / Codex):** Launch `bun run start` with background/daemon execution enabled.
+   - **macOS / Linux shell:** `mkdir -p logs && nohup bun run start > logs/server.log 2>&1 &`
+   - **Windows (PowerShell):** `Start-Process -WindowStyle Hidden -FilePath bun -ArgumentList "run","start"`
+2. **Port fallback if `3140` is already in use:** Start on port `3141` instead:
+   - **macOS / Linux:** `GENERATION_PORT=3141 bun run start`
+   - **Windows (PowerShell):** `$env:GENERATION_PORT=3141; bun run start`
+3. Confirm the local API responds with `"ok":true` using Bun's cross-OS `fetch` (do **not** use `curl -s`, which aliases to `Invoke-WebRequest` on Windows PowerShell):
    ```bash
-   bun run start
+   bun -e "console.log(await (await fetch('http://127.0.0.1:3140/api/health')).text())"
    ```
-2. Confirm the local API responds with `"ok": true`:
-   ```bash
-   curl -s http://127.0.0.1:3140/api/health
-   ```
-3. Tell the user to open **http://127.0.0.1:3140** in their browser.
-4. Let them know **16 standalone workflows** are already bundled in `skills/` and searchable from the **Workflows** tab or directly by this AI agent.
+   *(If you fell back to port `3141`, replace `3140` with `3141` in the URL above.)*
+4. Tell the user to open **http://127.0.0.1:3140** (or their fallback port) in their browser.
+5. **Register the 18 bundled skills for your AI agent:**
+   - Every workflow lives under `skills/<name>/SKILL.md` with a machine-readable catalog at `skills/INDEX.json`.
+   - **Antigravity:** Copy (or link) the `skills/*` folders into the project's `.agents/skills/` directory or your global `~/.gemini/antigravity/skills/` directory so Antigravity discovers all 18 skills automatically:
+     - **macOS / Linux:** `mkdir -p .agents/skills && cp -R skills/*/ .agents/skills/` (or copy into `~/.gemini/antigravity/skills/`)
+     - **Windows (PowerShell):** `New-Item -ItemType Directory -Force .agents\skills | Out-Null; Get-ChildItem skills -Directory | ForEach-Object { Copy-Item $_.FullName -Destination .agents\skills -Recurse -Force }`
+   - **Claude Code / Codex / Cursor:** Point the agent at `skills/INDEX.json` and read `skills/<name>/SKILL.md` before starting matching tasks.
 
 ### Step 4 — Connect Their Local Brain Folder (Optional)
 
@@ -56,52 +70,88 @@ Ask the user if they already keep Markdown notes (such as an Obsidian vault or a
 
 ---
 
-## Step 5 — Optional: Access From Your Phone or iPad
+## Step 5 — Interactive Prompt: Free Own-Cloudflare Phone Access & Static Publishing
 
-By default, Generation Lite binds strictly to `127.0.0.1:3140` so nothing on the internet can reach it.
-If the user asks to reach their own desktop instance from their phone or iPad, walk them through **one** of these two safe options:
+**Mandatory onboarding question:** Once local health passes, proactively ask the user:
 
-### Option A — Tailscale (Fastest Private Mesh, Zero Public Exposure)
+> *"Want to access your local Generation Lite from your phone using your own free Cloudflare account?"*
 
-1. Install [Tailscale](https://tailscale.com/download) on both the desktop computer and the phone/iPad, signed into the same private Tailscale account.
-2. Start Generation Lite bound to the desktop's private Tailscale IP (never `0.0.0.0` on an untrusted Wi-Fi network):
-   ```bash
-   # Find your Tailscale IPv4 address (100.x.y.z):
-   tailscale ip -4
-   # Bind Generation Lite to that private Tailscale IP:
-   GENERATION_HOST=<your-tailscale-ip> GENERATION_PORT=3140 bun run start
-   ```
-3. Open `http://<your-tailscale-ip>:3140` on the phone while Tailscale is enabled.
+Explain these exact facts clearly before configuring anything:
+- **Zero shared infrastructure:** Everything connects strictly to **the user's own Cloudflare account** (or their own Tailscale account) — never anyone else's account, tunnel, or domain.
+- **What is free ($0/mo):**
+  - **Cloudflare Tunnel (`cloudflared`) + Cloudflare Zero Trust Access:** **$0/mo** on Cloudflare's Free plan (up to **50 users**, unlimited tunnels, email OTP or passkey login protecting local `http://127.0.0.1:3140`).
+  - **Cloudflare Pages:** **$0/mo** static hosting on your own Cloudflare account (`*.pages.dev`, no custom domain required) for publishing shareable HTML reports, decks, or static exports created by your agent.
+  - **Domain note:** A permanent custom HTTPS URL with Cloudflare Access email OTP login uses the user's own domain on Cloudflare (~$8–10/yr). For quick temporary testing with no domain, `cloudflared tunnel --url http://127.0.0.1:3140` creates a free temporary `trycloudflare.com` Quick Tunnel — warn the user **never** to leave an unauthenticated Quick Tunnel running permanently.
+  - **Zero-domain private alternative:** **Tailscale** is **$0/mo** with no domain required and gives fast private phone-to-PC access over a private WireGuard mesh.
 
-### Option B — Cloudflare Tunnel + Cloudflare Access (Custom HTTPS Domain)
+If the user says yes, read [`skills/remote-phone-access/SKILL.md`](./skills/remote-phone-access/SKILL.md) and walk them through their chosen path:
 
-Use this if the user owns a domain on Cloudflare and wants an HTTPS bookmark on their phone protected by email/passkey login.
+### Option A — Own Cloudflare Tunnel + Cloudflare Access (Recommended Permanent HTTPS Phone Access)
 
-> **Security rule:** Never expose a bare unauthenticated Cloudflare Tunnel pointing at your personal workspace. Always attach a **Cloudflare Access** policy restricted to your own email address.
+> **Security rule:** Never expose a bare unauthenticated tunnel pointing at your personal workspace. Always attach a **Cloudflare Access** policy restricted to the user's own email address.
 
-1. Install `cloudflared` on the desktop:
+1. Have the user sign into **their own** free Cloudflare account at `https://dash.cloudflare.com`.
+2. Install `cloudflared` on the desktop:
    - **macOS:** `brew install cloudflared`
    - **Windows:** `winget install Cloudflare.cloudflared`
    - **Linux:** Follow Cloudflare's official `cloudflared` package instructions.
-2. Authenticate and create a named tunnel:
+3. Authenticate against the user's own Cloudflare account and create a named tunnel:
    ```bash
    cloudflared tunnel login
    cloudflared tunnel create generation-lite
    ```
-3. Route a subdomain on your domain to the tunnel (for example, `gen.yourdomain.com`):
+4. Route a subdomain on the user's own domain (for example, `gen.yourdomain.com`):
    ```bash
    cloudflared tunnel route dns generation-lite gen.yourdomain.com
    ```
-4. Run the tunnel pointing at local Generation Lite:
+5. Run the tunnel pointing at local Generation Lite:
    ```bash
    cloudflared tunnel run --url http://127.0.0.1:3140 generation-lite
    ```
-5. In the **Cloudflare Zero Trust Dashboard -> Access -> Applications**, create a **Self-hosted** application for `gen.yourdomain.com` with an **Allow** policy matching only the user's own email address.
-6. Verify in a private browser window that visiting `https://gen.yourdomain.com` prompts for Cloudflare Access login before loading Generation Lite.
+6. In the user's **Cloudflare Zero Trust Dashboard -> Access -> Applications** (Free tier, up to 50 users), create a **Self-hosted** application for `gen.yourdomain.com` with an **Allow** policy matching only the user's own email address (Email OTP or passkey).
+7. Verify in a private browser window on the phone that visiting `https://gen.yourdomain.com` prompts for Cloudflare Access login before loading Generation Lite.
+
+### Option B — Own Cloudflare Pages (Free $0/mo Static Reports & Exports)
+
+Use this whenever the user wants a free shareable HTTPS URL for static HTML pages, research reports, or exports without buying a domain:
+
+1. Authenticate Wrangler against the user's own free Cloudflare account:
+   ```bash
+   bunx wrangler login
+   ```
+2. Deploy a static export folder (never deploy `data/` or `.env`):
+   ```bash
+   bunx wrangler pages deploy ./dist --project-name my-reports
+   ```
+3. Optionally protect static previews behind Cloudflare Access on the user's own Zero Trust dashboard if the content is private.
+
+### Option C — Tailscale (Fastest Free Zero-Domain Private Mesh)
+
+1. Install [Tailscale](https://tailscale.com/download) on both the desktop computer and the phone/iPad, signed into the user's own private Tailscale account.
+2. Start Generation Lite bound to the desktop's private Tailscale IP (never `0.0.0.0` on untrusted Wi-Fi):
+   ```bash
+   tailscale ip -4
+   GENERATION_HOST=<your-tailscale-ip> GENERATION_PORT=3140 bun run start
+   ```
+3. Open `http://<your-tailscale-ip>:3140` on the phone while Tailscale is connected.
+
+---
+
+## Step 6 — Report Bugs or Contribute Upstream (Optional)
+
+If the user hits a bug or wants to contribute an improvement to `Skitzzy/generation-lite`, use the built-in `upstream` helper (which scrubs local paths, emails, API keys, and private IPs before previewing) and follow [`skills/contribute-upstream/SKILL.md`](./skills/contribute-upstream/SKILL.md):
+
+```bash
+# Check existing open issues first
+bun run upstream list-issues
+
+# Preview a scrubbed bug report before asking the user to approve --yes
+bun run upstream report-bug --title "Short summary" --body "Repro details"
+```
 
 ---
 
 ## Using Bundled Workflows With Your Agent
 
 Every workflow lives under `skills/<workflow-name>/SKILL.md` with a machine-readable catalog at `skills/INDEX.json`.
-When the user asks for help with a task (for example, reviewing UI craft, planning a feature, comparing options, or improving a codebase), check `skills/INDEX.json` first and read the matching `SKILL.md` before starting work.
+When the user asks for help with a task (for example, reviewing UI craft, setting up own-Cloudflare phone access, reporting an upstream bug, planning a feature, or comparing options), check `skills/INDEX.json` first and read the matching `SKILL.md` before starting work.

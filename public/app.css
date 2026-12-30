@@ -468,6 +468,7 @@ body {
   font-weight: 550;
   cursor: pointer;
   white-space: nowrap;
+  text-decoration: none;
   transition: background-color 140ms var(--ease-calm), opacity 140ms var(--ease-calm), transform 100ms var(--ease-calm);
 }
 

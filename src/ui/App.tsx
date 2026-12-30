@@ -1,5 +1,12 @@
 import * as React from "react";
 import { Button } from "@ui-sdk/react/button";
+import {
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+} from "@ui-sdk/react/dialog";
 import { Tabs, TabsIndicator, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
 import { BoardView } from "./BoardView.tsx";
 import { ChatView } from "./ChatView.tsx";
@@ -81,10 +88,28 @@ function ThemeIcon({ theme }: { readonly theme: ThemeMode }): React.JSX.Element 
   );
 }
 
+function IssueIcon(): React.JSX.Element {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="12" cy="12" r="2.1" fill="currentColor" />
+    </svg>
+  );
+}
+
+const UPSTREAM_CLI_SNIPPET = [
+  "# List open issues on Skitzzy/generation-lite",
+  "bun run upstream list-issues",
+  "",
+  "# Preview a privacy-scrubbed bug report (add --yes to submit)",
+  'bun run upstream report-bug --title "Short summary" --body "Steps to reproduce"',
+].join("\n");
+
 export function App(): React.JSX.Element {
   const [theme, setTheme] = React.useState<ThemeMode>(() => resolveInitialTheme());
   const [tab, setTab] = React.useState<TabKey>("board");
   const [activeSpace, setActiveSpace] = React.useState<SpaceKey>("brain");
+  const [upstreamOpen, setUpstreamOpen] = React.useState(false);
   const [tickets, setTickets] = React.useState<TicketItem[]>([]);
   const [messages, setMessages] = React.useState<ChatItem[]>([]);
   const [notes, setNotes] = React.useState<SpaceNoteItem[]>([]);
@@ -239,6 +264,13 @@ export function App(): React.JSX.Element {
             <div className="gl-header-actions">
               <Button
                 className="gl-icon-btn"
+                onClick={() => setUpstreamOpen(true)}
+                aria-label="Report bug or view upstream issues"
+              >
+                <IssueIcon />
+              </Button>
+              <Button
+                className="gl-icon-btn"
                 onClick={() => toggleTheme()}
                 aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
               >
@@ -286,6 +318,38 @@ export function App(): React.JSX.Element {
           </TabsPanel>
         </main>
       </Tabs>
+
+      <Dialog open={upstreamOpen} onOpenChange={(next) => setUpstreamOpen(next)}>
+        <DialogBackdrop className="gl-dialog-backdrop" />
+        <DialogContent className="gl-dialog-content">
+          <div className="gl-dialog-header">
+            <DialogTitle className="gl-dialog-title">Issues &amp; Bug Reports</DialogTitle>
+            <DialogClose className="gl-btn gl-btn-tonal">Close</DialogClose>
+          </div>
+          <p className="gl-card-body">
+            List issues, file scrubbed bug reports, or open PRs on Skitzzy/generation-lite using your own GitHub auth.
+          </p>
+          <pre className="gl-skill-pre">{UPSTREAM_CLI_SNIPPET}</pre>
+          <div className="gl-card-actions">
+            <a
+              className="gl-btn gl-btn-lit"
+              href="https://github.com/Skitzzy/generation-lite/issues/new/choose"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Report Bug
+            </a>
+            <a
+              className="gl-btn gl-btn-tonal"
+              href="https://github.com/Skitzzy/generation-lite/issues"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Browse Issues
+            </a>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
