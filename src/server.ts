@@ -4,6 +4,8 @@ import { join, resolve } from "node:path";
 import { GenerationStore, isValidSpace, isValidStatus, resolveDbPath } from "./db.ts";
 import { processOrchestratorMessage } from "./orchestrator.ts";
 import { listBundledSkills, readBundledSkill } from "./skills.ts";
+import { createUpdateController, RESTART_EXIT_CODE, type UpdateController } from "./updater.ts";
+import { handleUpdateRoute } from "./updater-routes.ts";
 
 export interface ServerConfig {
   readonly baseDir: string;
@@ -298,10 +300,28 @@ async function handleRunnerRoute(
 export function startGenerationServer(config: ServerConfig): {
   server: ReturnType<typeof Bun.serve>;
   store: GenerationStore;
+  updater: UpdateController;
 } {
   const startedAt = Date.now();
   const store = new GenerationStore(config.dbPath);
   store.seedIfEmpty();
+  let serverRef: ReturnType<typeof Bun.serve> | null = null;
+  const updater = createUpdateController({
+    baseDir: config.baseDir,
+    store,
+    host: config.host,
+    port: config.port,
+    onRestartRequested:
+      process.env.GENERATION_SUPERVISED === "1"
+        ? () => {
+            updater.stop();
+            serverRef?.stop(true);
+            store.close();
+            process.exit(RESTART_EXIT_CODE);
+          }
+        : undefined,
+  });
+  updater.start();
 
   const server = Bun.serve({
     hostname: config.host,
@@ -323,6 +343,8 @@ export function startGenerationServer(config: ServerConfig): {
           uptimeMs: Date.now() - startedAt,
         });
       }
+      const updateRes = await handleUpdateRoute(updater, req, url, config.host);
+      if (updateRes) return updateRes;
       const ticketRes = await handleTicketRoute(store, req, url);
       if (ticketRes) return ticketRes;
       const spaceRes = await handleSpaceRoute(store, req, url);
@@ -336,7 +358,8 @@ export function startGenerationServer(config: ServerConfig): {
       return jsonResponse({ error: "Not found" }, 404);
     },
   });
-  return { server, store };
+  serverRef = server;
+  return { server, store, updater };
 }
 
 function parsePort(argv: readonly string[]): number {
@@ -352,10 +375,11 @@ if (import.meta.main) {
   const port = parsePort(process.argv.slice(2));
   const host = process.env.GENERATION_HOST?.trim() || "127.0.0.1";
   const dbPath = resolveDbPath(baseDir);
-  const { server, store } = startGenerationServer({ baseDir, port, host, dbPath });
+  const { server, store, updater } = startGenerationServer({ baseDir, port, host, dbPath });
   console.log(`Generation Lite listening on http://${host}:${server.port} (SQLite: ${dbPath})`);
 
   const shutdown = (): void => {
+    updater.stop();
     server.stop(true);
     store.close();
     process.exit(0);

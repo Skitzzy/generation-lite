@@ -21,6 +21,7 @@ import {
   type TabKey,
   type TicketItem,
 } from "./types.ts";
+import { UpdateStatusChip } from "./UpdateStatusChip.tsx";
 import { WorkflowsView } from "./WorkflowsView.tsx";
 
 type ThemeMode = "light" | "dark";
@@ -262,6 +263,7 @@ export function App(): React.JSX.Element {
             </TabsList>
 
             <div className="gl-header-actions">
+              <UpdateStatusChip />
               <Button
                 className="gl-icon-btn"
                 onClick={() => setUpstreamOpen(true)}

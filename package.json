@@ -9,9 +9,11 @@
     "init": "bun src/cli-init.ts",
     "dev": "bun src/server.ts",
     "start": "bun src/server.ts",
+    "start:supervised": "bun src/supervisor.ts",
     "build:ui": "bun src/build-ui.ts",
     "verify": "bun src/verify-local.ts",
     "test": "bun src/verify-local.ts",
+    "update": "bun src/updater-cli.ts",
     "upstream": "bun src/upstream.ts"
   },
   "dependencies": {

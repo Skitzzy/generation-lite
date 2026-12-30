@@ -39,6 +39,26 @@ Generation Lite listens only on `127.0.0.1:3140` by default. When you want to re
 
 See [AI-SETUP-GUIDE.md](./AI-SETUP-GUIDE.md) or [`skills/remote-phone-access/SKILL.md`](./skills/remote-phone-access/SKILL.md) for the guided setup walkthrough.
 
+## Automatic Updates
+
+Generation Lite safely checks `origin/main` in the background on startup and every 30 minutes (configurable with `GENERATION_UPDATE_INTERVAL_MS`), fast-forwarding only when your checkout is on `main` with zero uncommitted tracked edits:
+
+```bash
+# Check update status without modifying files
+bun run update --check
+
+# Apply a clean fast-forward update with health-check and auto-rollback
+bun run update --apply
+
+# Run with automatic health-checked restarts after updates
+bun run start:supervised
+```
+
+- **Zero user-data loss:** Never touches `data/`, SQLite databases, `.env`, or custom untracked skills under `skills/`.
+- **No-clobber protection:** If you edited tracked files or switched branches, auto-update pauses and shows a safe merge prompt in the UI.
+- **Automatic rollback:** If a new commit fails build, migration, or `/api/health`, Generation Lite rolls back to the previous commit automatically.
+- **Opt out anytime:** Toggle **Auto-update** in the UI Updates dialog, run `bun run update --disable`, or set `GENERATION_AUTO_UPDATE=off`.
+
 ## Report Bugs & Contribute
 
 Anyone using Generation Lite can inspect open issues, report bugs, or submit pull requests to [`Skitzzy/generation-lite`](https://github.com/Skitzzy/generation-lite) using their own GitHub account:
@@ -81,6 +101,10 @@ generation-lite/
     ├── orchestrator.ts  # Local chat command dispatcher
     ├── server.ts        # Cross-OS HTTP server + REST API
     ├── skills.ts        # Bundled workflow loader
+    ├── supervisor.ts    # Health-checked restart supervisor
+    ├── updater.ts       # Safe cross-OS fast-forward auto-updater
+    ├── updater-cli.ts   # CLI entrypoint (bun run update)
+    ├── updater-routes.ts # Update status, apply, and settings endpoints
     ├── upstream.ts      # Privacy-scrubbed GitHub issues & PR helper
     ├── verify-local.ts  # Self-contained black-box verification
     └── ui/              # React 19 + @ui-sdk/react interface
