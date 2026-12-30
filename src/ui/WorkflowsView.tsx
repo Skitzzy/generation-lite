@@ -1,18 +1,11 @@
 import * as React from "react";
-import { Button } from "@ui-sdk/react/button";
 import {
   Dialog,
-  DialogBackdrop,
-  DialogClose,
-  DialogContent,
-  DialogTitle,
-} from "@ui-sdk/react/dialog";
-import { Input } from "@ui-sdk/react/input";
-import {
-  SegmentedControl,
-  SegmentedControlIndicator,
-  SegmentedControlItem,
-} from "@ui-sdk/react/segmented-control";
+  EmptyState,
+  SearchFilterBar,
+  TaskCard,
+  type SegmentedOption,
+} from "../ui-kit/index.tsx";
 import type { SkillDetailItem, SkillItem } from "./types.ts";
 
 interface WorkflowsViewProps {
@@ -55,9 +48,9 @@ export function WorkflowsView({ skills, onLoadSkill }: WorkflowsViewProps): Reac
   const [selected, setSelected] = React.useState<SkillDetailItem | null>(null);
   const [dialogOpen, setDialogOpen] = React.useState(false);
 
-  const categories = React.useMemo(() => {
+  const categoryOptions = React.useMemo<readonly SegmentedOption[]>(() => {
     const unique = Array.from(new Set(skills.map((s) => s.category))).sort((a, b) => a.localeCompare(b));
-    return ["All", ...unique];
+    return ["All", ...unique].map((cat) => ({ value: cat, label: cat }));
   }, [skills]);
 
   const filtered = React.useMemo(() => {
@@ -83,64 +76,44 @@ export function WorkflowsView({ skills, onLoadSkill }: WorkflowsViewProps): Reac
 
   return (
     <section className="gl-section" aria-label="Bundled workflows">
-      <div className="gl-card gl-workflows-bar">
-        <Input
-          className="gl-input gl-grow"
-          value={query}
-          onValueChange={(value) => setQuery(value)}
-          placeholder={`Search ${skills.length} local workflows...`}
-          aria-label="Search workflows"
-        />
-        <SegmentedControl
-          className="gl-segmented"
-          value={category}
-          onValueChange={(val) => {
-            if (val) setCategory(val);
-          }}
-          aria-label="Filter workflow category"
-        >
-          <SegmentedControlIndicator className="gl-segmented-indicator" />
-          {categories.map((cat) => (
-            <SegmentedControlItem key={cat} className="gl-segmented-item" value={cat}>
-              {cat}
-            </SegmentedControlItem>
-          ))}
-        </SegmentedControl>
-      </div>
+      <SearchFilterBar
+        className="gl-workflows-bar"
+        query={query}
+        onQueryChange={setQuery}
+        placeholder={`Search ${skills.length} local workflows...`}
+        searchAriaLabel="Search workflows"
+        filterValue={category}
+        onFilterChange={setCategory}
+        filterOptions={categoryOptions}
+        filterAriaLabel="Filter workflow category"
+        defaultFilterValue="All"
+      />
 
       <div className="gl-grid">
         {filtered.map((skill) => (
-          <article key={skill.name} className="gl-card gl-ticket-card">
-            <div className="gl-card-meta">
-              <span className="gl-meta-text">{skill.category}</span>
-            </div>
-            <h2 className="gl-card-title">{formatWorkflowTitle(skill.name)}</h2>
-            <p className="gl-card-body">{skill.description}</p>
-            <div className="gl-card-actions">
-              <Button className="gl-btn gl-btn-tonal" onClick={() => void inspectSkill(skill.name)}>
-                Open
-              </Button>
-            </div>
-          </article>
+          <TaskCard
+            key={skill.name}
+            className="gl-ticket-card"
+            title={formatWorkflowTitle(skill.name)}
+            summary={skill.description}
+            statusLabel="Local"
+            statusTone="done"
+            categoryLabel={skill.category}
+            primaryActionLabel="Open"
+            onPrimaryAction={() => void inspectSkill(skill.name)}
+          />
         ))}
         {filtered.length === 0 ? (
-          <div className="gl-card gl-empty">
-            <p className="gl-card-body">No bundled workflows match your search.</p>
-          </div>
+          <EmptyState className="gl-grid-full" title="No bundled workflows match your search." />
         ) : null}
       </div>
 
-      <Dialog open={dialogOpen} onOpenChange={(next) => setDialogOpen(next)}>
-        <DialogBackdrop className="gl-dialog-backdrop" />
-        <DialogContent className="gl-dialog-content">
-          <div className="gl-dialog-header">
-            <DialogTitle className="gl-dialog-title">
-              {selected ? formatWorkflowTitle(selected.name) : "Workflow"}
-            </DialogTitle>
-            <DialogClose className="gl-btn gl-btn-tonal">Close</DialogClose>
-          </div>
-          <pre className="gl-skill-pre">{selected?.content ?? ""}</pre>
-        </DialogContent>
+      <Dialog
+        open={dialogOpen}
+        onOpenChange={(next) => setDialogOpen(next)}
+        title={selected ? formatWorkflowTitle(selected.name) : "Workflow"}
+      >
+        <pre className="gl-skill-pre">{selected?.content ?? ""}</pre>
       </Dialog>
     </section>
   );

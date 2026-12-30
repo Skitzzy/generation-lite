@@ -23,11 +23,32 @@ On first launch, Generation Lite automatically creates a fresh local SQLite data
 
 ## What Is Included
 
-- **Local Ticket Board:** Track active, open, review, and completed work across Spaces.
-- **Local Orchestrator Chat:** Command-driven workspace assistant (`/status`, `/ticket`, `/note`, `/skills`) running 100% offline.
-- **Space Primitives:** Dedicated local note stores for **Brain**, **Health**, **Music**, and **Projects**.
+- **Full Orchestrator Chat Front End:** Single-rail shell with Daylight Precision (Light) + Midnight Glass (Dark) theme toggle, **Cmd/Ctrl+K** universal search (tickets + chat + spaces), collapsible Decisions / Needs Review sidebar, drag-and-drop local image/file uploads (`data/uploads/`), Markdown & fenced code rendering, and all 8 inline chat palette elements (`quick_replies` with auto-resolve on subsequent chat reply, `pill_strip`, `link_cards`, `metric_strip`, `status_cards`, `comparison_table`, `callout`, `media_carousel`).
+- **Local Ticket Board & Space Primitives:** Track active, open, review, and completed work alongside local note stores for **Brain**, **Health**, **Music**, and **Projects**.
+- **Base UI Kit & Portable Elements (`src/ui-kit/`):** Complete `--gl-*` Light/Dark design tokens, Zero-Snap Motion rules, 12 React 19 + `@ui-sdk/react` primitives, 8 XSS-safe inline chat palette blocks, 5 portable elements documented in `src/ui-kit/REGISTRY.json`, and a live **UI Kit** gallery tab.
 - **19 Bundled General Workflows (`skills/`):** Self-contained engineering, second-brain, writing, research, UI craft, remote access, and upstream contribution playbooks ready for your AI agent to read and run locally.
 - **Local SQLite Privacy:** Zero cloud accounts, zero remote databases, zero telemetry, zero external CDN requests.
+
+## Building New Spaces With the Base UI Kit
+
+Import every shared primitive, chat palette renderer, and portable element from a single source of truth:
+
+```tsx
+import {
+  Button,
+  Card,
+  Dialog,
+  SearchFilterBar,
+  SectionHeader,
+  TaskCard,
+  ChatPaletteRenderer,
+} from "../ui-kit/index.tsx";
+```
+
+- **Tokens & motion:** `src/ui-kit/tokens.css` defines all `--gl-*` Light/Dark surface, border, ink, accent, focus-ring, and motion custom properties.
+- **Registry contract:** Check `src/ui-kit/REGISTRY.json` before creating a new component to reuse existing portable elements (`TaskCard`, `ChatComposer`, `ChatBubble`, `ArtifactFoldout`, `SearchFilterBar`) and their `customizationSchema`.
+- **Inline chat palette blocks:** Emit fenced ```gl-ui JSON blocks in chat messages using any of the 8 supported block types (`quick_replies`, `pill_strip`, `link_cards`, `metric_strip`, `status_cards`, `comparison_table`, `callout`, `media_carousel`). Unanswered `quick_replies` auto-resolve whenever the user replies in normal chat.
+- **Live specimen:** Open the **UI Kit** tab at **http://127.0.0.1:3140** to inspect every token, primitive, chat block, and portable element in Light and Dark mode.
 
 ## Access From Your Phone (Free, Self-Hosted)
 
@@ -126,7 +147,8 @@ generation-lite/
     ├── upstream.ts      # Privacy-scrubbed GitHub issues & PR helper
     ├── verify-local.ts  # Self-contained black-box verification
     ├── voice/           # Hardware-aware local STT, /api/voice/* routes, and global hotkey templates
-    └── ui/              # React 19 + @ui-sdk/react interface
+    ├── ui-kit/          # Base UI Kit tokens, primitives, chat palette & REGISTRY.json
+    └── ui/              # React 19 + @ui-sdk/react interface consuming src/ui-kit/
 ```
 
 ## License

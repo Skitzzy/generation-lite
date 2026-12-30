@@ -1,0 +1,200 @@
+/* Generation Lite Base UI Kit — Daylight Precision (Light) & Midnight Glass (Dark) Tokens */
+
+:root {
+  color-scheme: light;
+
+  /* Surface hierarchy (Daylight Precision Light) */
+  --gl-bg: #f6f7f9;
+  --gl-surface: #ffffff;
+  --gl-surface-elevated: #ffffff;
+  --gl-surface-tile: linear-gradient(180deg, #ffffff 0%, #fafbfd 100%);
+  --gl-surface-well: #edf0f5;
+  --gl-surface-track: #eaedf3;
+  --gl-glass-bar: rgba(255, 255, 255, 0.94);
+  --gl-glass-pill: rgba(255, 255, 255, 0.94);
+
+  /* Hairline borders */
+  --gl-border: #dfe4ec;
+  --gl-border-strong: #c5cedb;
+  --gl-track-border: transparent;
+  --gl-glass-rim: rgba(255, 255, 255, 0.85);
+
+  /* Ink hierarchy (WCAG AA/AAA >= 4.5:1) */
+  --gl-fg: #0e131a;
+  --gl-fg-sub: #3b4656;
+  --gl-muted: #556275;
+  --gl-accent-ink: #ffffff;
+
+  /* Semantic accents */
+  --gl-accent: #1e4ed8;
+  --gl-accent-hover: #173eb0;
+  --gl-accent-soft: rgba(30, 78, 216, 0.1);
+  --gl-dot-active: #2f6bff;
+  --gl-tonal: rgba(14, 19, 26, 0.055);
+  --gl-tonal-hover: rgba(14, 19, 26, 0.105);
+  --gl-success: #0e7a56;
+  --gl-success-soft: rgba(14, 122, 86, 0.11);
+  --gl-warning: #925206;
+  --gl-warning-soft: rgba(161, 92, 7, 0.11);
+  --gl-danger: #c81e1e;
+  --gl-danger-soft: rgba(200, 30, 30, 0.11);
+
+  /* Layered physical elevation */
+  --gl-lit-bg: linear-gradient(180deg, #2b63eb 0%, #1d4ed8 100%);
+  --gl-lit-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 1px 2px rgba(15, 23, 42, 0.18);
+  --gl-tile-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 20px rgba(15, 23, 42, 0.035);
+  --gl-up-bg: linear-gradient(180deg, #ffffff 0%, #f7f9fc 100%);
+  --gl-up-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 2px rgba(15, 23, 42, 0.08);
+  --gl-well-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
+  --gl-dialog-shadow: 0 24px 64px rgba(15, 23, 42, 0.24), 0 2px 8px rgba(15, 23, 42, 0.08);
+  --gl-backdrop: rgba(12, 15, 20, 0.52);
+
+  /* Typography */
+  --gl-font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", "Liberation Sans", sans-serif;
+  --gl-font-mono: "JetBrains Mono", "Liberation Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --gl-heading-weight: 600;
+  --gl-heading-tracking: -0.02em;
+
+  /* Spacing scale */
+  --gl-space-1: 4px;
+  --gl-space-2: 8px;
+  --gl-space-3: 12px;
+  --gl-space-4: 16px;
+  --gl-space-5: 20px;
+  --gl-space-6: 24px;
+  --gl-space-8: 32px;
+
+  /* Concentric radii */
+  --gl-radius-xs: 5px;
+  --gl-radius-sm: 7px;
+  --gl-radius-md: 10px;
+  --gl-radius-lg: 14px;
+  --gl-radius-xl: 16px;
+  --gl-radius-pill: 9999px;
+
+  /* Focus ring */
+  --gl-focus-ring: 2px solid var(--gl-accent);
+  --gl-focus-offset: 2px;
+
+  /* Zero-Snap Motion tokens */
+  --gl-ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+  --gl-ease-spring: cubic-bezier(0.23, 1, 0.32, 1);
+  --gl-dur-tap: 100ms;
+  --gl-dur-micro: 150ms;
+  --gl-dur-panel: 200ms;
+  --gl-dur-fold: 240ms;
+  --gl-press-scale: 0.975;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surface hierarchy (Midnight Glass Dark) */
+  --gl-bg: #0c0f14;
+  --gl-surface: #151a23;
+  --gl-surface-elevated: #1c2330;
+  --gl-surface-tile: linear-gradient(180deg, #1b222e 0%, #151b25 100%);
+  --gl-surface-well: #10151e;
+  --gl-surface-track: #121824;
+  --gl-glass-bar: rgba(21, 26, 35, 0.94);
+  --gl-glass-pill: rgba(21, 26, 35, 0.94);
+
+  /* Hairline borders */
+  --gl-border: rgba(255, 255, 255, 0.13);
+  --gl-border-strong: rgba(255, 255, 255, 0.24);
+  --gl-track-border: rgba(255, 255, 255, 0.13);
+  --gl-glass-rim: rgba(255, 255, 255, 0.09);
+
+  /* Ink hierarchy (WCAG AA/AAA >= 4.5:1) */
+  --gl-fg: #f4f6fa;
+  --gl-fg-sub: #cbd5e1;
+  --gl-muted: #9aa9be;
+  --gl-accent-ink: #ffffff;
+
+  /* Semantic accents */
+  --gl-accent: #3b82f6;
+  --gl-accent-hover: #60a5fa;
+  --gl-accent-soft: rgba(59, 130, 246, 0.18);
+  --gl-dot-active: #7db0ff;
+  --gl-tonal: rgba(248, 250, 252, 0.08);
+  --gl-tonal-hover: rgba(248, 250, 252, 0.145);
+  --gl-success: #2fd197;
+  --gl-success-soft: rgba(47, 209, 151, 0.16);
+  --gl-warning: #f0a830;
+  --gl-warning-soft: rgba(240, 168, 48, 0.16);
+  --gl-danger: #f87171;
+  --gl-danger-soft: rgba(248, 113, 113, 0.16);
+
+  /* Layered physical elevation */
+  --gl-lit-bg: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  --gl-lit-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 1px 3px rgba(0, 0, 0, 0.45);
+  --gl-tile-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 6px rgba(0, 0, 0, 0.28);
+  --gl-up-bg: linear-gradient(180deg, #323e54 0%, #263042 100%);
+  --gl-up-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 3px rgba(0, 0, 0, 0.42);
+  --gl-well-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.36);
+  --gl-dialog-shadow: 0 24px 64px rgba(0, 0, 0, 0.56), 0 2px 8px rgba(0, 0, 0, 0.32);
+  --gl-backdrop: rgba(6, 9, 14, 0.68);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --gl-bg: #0c0f14;
+    --gl-surface: #151a23;
+    --gl-surface-elevated: #1c2330;
+    --gl-surface-tile: linear-gradient(180deg, #1b222e 0%, #151b25 100%);
+    --gl-surface-well: #10151e;
+    --gl-surface-track: #121824;
+    --gl-glass-bar: rgba(21, 26, 35, 0.94);
+    --gl-glass-pill: rgba(21, 26, 35, 0.94);
+    --gl-border: rgba(255, 255, 255, 0.13);
+    --gl-border-strong: rgba(255, 255, 255, 0.24);
+    --gl-track-border: rgba(255, 255, 255, 0.13);
+    --gl-glass-rim: rgba(255, 255, 255, 0.09);
+    --gl-fg: #f4f6fa;
+    --gl-fg-sub: #cbd5e1;
+    --gl-muted: #9aa9be;
+    --gl-accent-ink: #ffffff;
+    --gl-accent: #3b82f6;
+    --gl-accent-hover: #60a5fa;
+    --gl-accent-soft: rgba(59, 130, 246, 0.18);
+    --gl-dot-active: #7db0ff;
+    --gl-tonal: rgba(248, 250, 252, 0.08);
+    --gl-tonal-hover: rgba(248, 250, 252, 0.145);
+    --gl-success: #2fd197;
+    --gl-success-soft: rgba(47, 209, 151, 0.16);
+    --gl-warning: #f0a830;
+    --gl-warning-soft: rgba(240, 168, 48, 0.16);
+    --gl-danger: #f87171;
+    --gl-danger-soft: rgba(248, 113, 113, 0.16);
+    --gl-lit-bg: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+    --gl-lit-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 1px 3px rgba(0, 0, 0, 0.45);
+    --gl-tile-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 6px rgba(0, 0, 0, 0.28);
+    --gl-up-bg: linear-gradient(180deg, #323e54 0%, #263042 100%);
+    --gl-up-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 3px rgba(0, 0, 0, 0.42);
+    --gl-well-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.36);
+    --gl-dialog-shadow: 0 24px 64px rgba(0, 0, 0, 0.56), 0 2px 8px rgba(0, 0, 0, 0.32);
+    --gl-backdrop: rgba(6, 9, 14, 0.68);
+  }
+}
+
+.gl-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  :root[data-theme="dark"] {
+    --gl-glass-bar: var(--gl-surface);
+    --gl-glass-pill: var(--gl-surface);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --gl-dur-tap: 1ms;
+    --gl-dur-micro: 1ms;
+    --gl-dur-panel: 1ms;
+    --gl-dur-fold: 1ms;
+  }
+}

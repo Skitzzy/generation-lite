@@ -1,18 +1,14 @@
 import * as React from "react";
-import { Button } from "@ui-sdk/react/button";
 import {
+  Button,
+  Card,
   Dialog,
-  DialogBackdrop,
-  DialogClose,
-  DialogContent,
-  DialogTitle,
-} from "@ui-sdk/react/dialog";
-import { Input } from "@ui-sdk/react/input";
-import {
+  EmptyState,
+  Input,
   SegmentedControl,
-  SegmentedControlIndicator,
-  SegmentedControlItem,
-} from "@ui-sdk/react/segmented-control";
+  TaskCard,
+  type SegmentedOption,
+} from "../ui-kit/index.tsx";
 import {
   formatShortDate,
   SPACE_LABELS,
@@ -45,103 +41,25 @@ const ACTION_LABEL: Readonly<Record<TicketStatus, string>> = {
   done: "Reopen",
 };
 
-function isSpaceChoice(value: string | null): value is SpaceKey {
+const SPACE_OPTIONS: readonly SegmentedOption[] = [
+  { value: "brain", label: "Brain" },
+  { value: "health", label: "Health" },
+  { value: "music", label: "Music" },
+  { value: "projects", label: "Projects" },
+];
+
+const FILTER_OPTIONS: readonly SegmentedOption[] = [
+  { value: "all", label: "All" },
+  { value: "open", label: "Active" },
+  { value: "done", label: "Done" },
+];
+
+function isSpaceChoice(value: string): value is SpaceKey {
   return value === "brain" || value === "health" || value === "music" || value === "projects";
 }
 
-function isFilterChoice(value: string | null): value is FilterKey {
+function isFilterChoice(value: string): value is FilterKey {
   return value === "all" || value === "open" || value === "done";
-}
-
-function TicketCard({
-  ticket,
-  onAdvanceStatus,
-  onDeleteTicket,
-}: {
-  readonly ticket: TicketItem;
-  readonly onAdvanceStatus: (ticket: TicketItem) => Promise<void>;
-  readonly onDeleteTicket: (id: string) => Promise<void>;
-}): React.JSX.Element {
-  return (
-    <article className="gl-card gl-ticket-card">
-      <div className="gl-card-meta">
-        <span className={`gl-dot gl-dot-${ticket.status}`} aria-hidden="true" />
-        <span className="gl-meta-text">{STATUS_LABELS[ticket.status]}</span>
-        <span className="gl-meta-sep" aria-hidden="true">·</span>
-        <span className="gl-meta-text">{SPACE_LABELS[ticket.space]}</span>
-        <span className="gl-meta-date">{formatShortDate(ticket.updatedAt)}</span>
-      </div>
-      <h2 className="gl-card-title">{ticket.title}</h2>
-      {ticket.summary ? <p className="gl-card-body">{ticket.summary}</p> : null}
-      <div className="gl-card-actions">
-        <Button
-          className="gl-btn gl-btn-tonal"
-          onClick={() => void onAdvanceStatus({ ...ticket, status: NEXT_STATUS[ticket.status] })}
-        >
-          {ACTION_LABEL[ticket.status]}
-        </Button>
-        <Button
-          className="gl-btn gl-btn-ghost gl-push-right"
-          onClick={() => void onDeleteTicket(ticket.id)}
-        >
-          Remove
-        </Button>
-      </div>
-    </article>
-  );
-}
-
-function SpaceSegmented({
-  value,
-  onChange,
-}: {
-  readonly value: SpaceKey;
-  readonly onChange: (space: SpaceKey) => void;
-}): React.JSX.Element {
-  return (
-    <SegmentedControl
-      className="gl-segmented"
-      value={value}
-      onValueChange={(val) => {
-        if (isSpaceChoice(val)) onChange(val);
-      }}
-      aria-label="Ticket space"
-    >
-      <SegmentedControlIndicator className="gl-segmented-indicator" />
-      <SegmentedControlItem className="gl-segmented-item" value="brain">Brain</SegmentedControlItem>
-      <SegmentedControlItem className="gl-segmented-item" value="health">Health</SegmentedControlItem>
-      <SegmentedControlItem className="gl-segmented-item" value="music">Music</SegmentedControlItem>
-      <SegmentedControlItem className="gl-segmented-item" value="projects">Projects</SegmentedControlItem>
-    </SegmentedControl>
-  );
-}
-
-function StatusSegmented({
-  value,
-  className,
-  label,
-  onChange,
-}: {
-  readonly value: FilterKey;
-  readonly className: string;
-  readonly label: string;
-  readonly onChange: (next: FilterKey) => void;
-}): React.JSX.Element {
-  return (
-    <SegmentedControl
-      className={className}
-      value={value}
-      onValueChange={(val) => {
-        if (isFilterChoice(val)) onChange(val);
-      }}
-      aria-label={label}
-    >
-      <SegmentedControlIndicator className="gl-segmented-indicator" />
-      <SegmentedControlItem className="gl-segmented-item" value="all">All</SegmentedControlItem>
-      <SegmentedControlItem className="gl-segmented-item" value="open">Active</SegmentedControlItem>
-      <SegmentedControlItem className="gl-segmented-item" value="done">Done</SegmentedControlItem>
-    </SegmentedControl>
-  );
 }
 
 export function BoardView({
@@ -185,79 +103,98 @@ export function BoardView({
     <section className="gl-section" aria-label="Ticket board">
       <div className="gl-board-bar">
         <div className="gl-mobile-board-trigger">
-          <Button className="gl-btn gl-btn-lit gl-mobile-new-btn" onClick={() => setMobileDialogOpen(true)}>
+          <Button variant="lit" className="gl-mobile-new-btn" onClick={() => setMobileDialogOpen(true)}>
             + New task
           </Button>
-          <StatusSegmented
+          <SegmentedControl
             value={filter}
-            className="gl-segmented gl-mobile-filter"
-            label="Filter tasks on mobile"
-            onChange={setFilter}
+            options={FILTER_OPTIONS}
+            ariaLabel="Filter tasks on mobile"
+            className="gl-mobile-filter"
+            onValueChange={(next) => {
+              if (isFilterChoice(next)) setFilter(next);
+            }}
           />
         </div>
 
         <form className="gl-card gl-composer-row gl-desktop-composer" onSubmit={(e) => void submitTicket(e)}>
           <Input
-            ref={inputRef}
-            className="gl-input gl-grow"
+            inputRef={inputRef}
+            className="gl-grow"
             value={title}
             onValueChange={(value) => setTitle(value)}
             placeholder="Add a task to your local board..."
             aria-label="New ticket title"
           />
-          <SpaceSegmented value={space} onChange={setSpace} />
-          <Button className="gl-btn gl-btn-lit" type="submit" disabled={busy}>
+          <SegmentedControl
+            value={space}
+            options={SPACE_OPTIONS}
+            ariaLabel="Ticket space"
+            onValueChange={(next) => {
+              if (isSpaceChoice(next)) setSpace(next);
+            }}
+          />
+          <Button variant="lit" type="submit" disabled={busy}>
             Add task
           </Button>
         </form>
 
-        <div className="gl-card gl-board-filter-card">
-          <StatusSegmented
+        <Card className="gl-board-filter-card">
+          <SegmentedControl
             value={filter}
-            className="gl-segmented gl-segmented-full"
-            label="Filter tickets"
-            onChange={setFilter}
+            options={FILTER_OPTIONS}
+            ariaLabel="Filter tickets"
+            fullWidth
+            onValueChange={(next) => {
+              if (isFilterChoice(next)) setFilter(next);
+            }}
           />
-        </div>
+        </Card>
       </div>
 
       <div className="gl-grid">
         {visibleTickets.map((ticket) => (
-          <TicketCard
+          <TaskCard
             key={ticket.id}
-            ticket={ticket}
-            onAdvanceStatus={onAdvanceStatus}
-            onDeleteTicket={onDeleteTicket}
+            className="gl-ticket-card"
+            title={ticket.title}
+            summary={ticket.summary}
+            statusLabel={STATUS_LABELS[ticket.status]}
+            statusTone={ticket.status}
+            categoryLabel={SPACE_LABELS[ticket.space]}
+            timestampLabel={formatShortDate(ticket.updatedAt)}
+            primaryActionLabel={ACTION_LABEL[ticket.status]}
+            onPrimaryAction={() => void onAdvanceStatus({ ...ticket, status: NEXT_STATUS[ticket.status] })}
+            secondaryActionLabel="Remove"
+            onSecondaryAction={() => void onDeleteTicket(ticket.id)}
           />
         ))}
         {visibleTickets.length === 0 ? (
-          <div className="gl-card gl-empty">
-            <p className="gl-card-body">No tasks in this view yet.</p>
-          </div>
+          <EmptyState className="gl-grid-full" title="No tasks in this view yet." />
         ) : null}
       </div>
 
-      <Dialog open={mobileDialogOpen} onOpenChange={(next) => setMobileDialogOpen(next)}>
-        <DialogBackdrop className="gl-dialog-backdrop" />
-        <DialogContent className="gl-dialog-content">
-          <div className="gl-dialog-header">
-            <DialogTitle className="gl-dialog-title">New task</DialogTitle>
-            <DialogClose className="gl-btn gl-btn-tonal">Close</DialogClose>
-          </div>
-          <form className="gl-note-form" onSubmit={(e) => void submitTicket(e)}>
-            <Input
-              className="gl-input"
-              value={title}
-              onValueChange={(value) => setTitle(value)}
-              placeholder="What do you want to work on?"
-              aria-label="Mobile task title"
-            />
-            <SpaceSegmented value={space} onChange={setSpace} />
-            <Button className="gl-btn gl-btn-lit" type="submit" disabled={busy}>
-              Add task
-            </Button>
-          </form>
-        </DialogContent>
+      <Dialog open={mobileDialogOpen} onOpenChange={(next) => setMobileDialogOpen(next)} title="New task">
+        <form className="gl-note-form" onSubmit={(e) => void submitTicket(e)}>
+          <Input
+            value={title}
+            onValueChange={(value) => setTitle(value)}
+            placeholder="What do you want to work on?"
+            aria-label="Mobile task title"
+          />
+          <SegmentedControl
+            value={space}
+            options={SPACE_OPTIONS}
+            ariaLabel="Mobile ticket space"
+            fullWidth
+            onValueChange={(next) => {
+              if (isSpaceChoice(next)) setSpace(next);
+            }}
+          />
+          <Button variant="lit" type="submit" disabled={busy}>
+            Add task
+          </Button>
+        </form>
       </Dialog>
     </section>
   );

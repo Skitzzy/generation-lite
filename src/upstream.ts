@@ -146,7 +146,7 @@ function mergeRedactions(
 
 function runSubprocess(cmd: readonly string[], cwd = process.cwd()): CommandOutput {
   try {
-    const proc = Bun.spawnSync([...cmd], { cwd, stdout: "pipe", stderr: "pipe" });
+    const proc = Bun.spawnSync([...cmd], { cwd, stdout: "pipe", stderr: "pipe", timeout: 30_000 });
     return {
       ok: proc.exitCode === 0,
       exitCode: proc.exitCode,
@@ -163,12 +163,34 @@ function runSubprocess(cmd: readonly string[], cwd = process.cwd()): CommandOutp
   }
 }
 
+const KNOWN_CLI_FLAGS = new Set([
+  "--state",
+  "--limit",
+  "--title",
+  "--body",
+  "--label",
+  "--base",
+  "--dry-run",
+  "--yes",
+  "--json",
+  "--skip-verify",
+  "--help",
+  "-h",
+]);
+
 function readFlagValue(argv: readonly string[], flag: string): string | undefined {
   const idx = argv.indexOf(flag);
   if (idx < 0) return undefined;
   const next = argv[idx + 1];
-  if (!next || next.startsWith("--")) return undefined;
+  if (next === undefined || KNOWN_CLI_FLAGS.has(next)) return undefined;
   return next;
+}
+
+function assertNonFlagOptionValue(name: string, value: string): string {
+  if (value.startsWith("-")) {
+    throw new Error(`Invalid ${name} value "${value}": must not start with "-"`);
+  }
+  return value;
 }
 
 function hasFlag(argv: readonly string[], flag: string): boolean {
@@ -242,6 +264,7 @@ async function fetchIssuesViaRest(state: "open" | "closed" | "all", limit: numbe
       accept: "application/vnd.github+json",
       "user-agent": "generation-lite-upstream-cli",
     },
+    signal: AbortSignal.timeout(15_000),
   });
   if (!res.ok) {
     throw new Error(`GitHub API request failed (${res.status}) for ${url}`);
@@ -385,7 +408,8 @@ function handleReportBug(argv: readonly string[]): void {
     argv,
     'Usage: bun run upstream report-bug --title "..." --body "..." [--label bug] [--dry-run] [--yes]',
   );
-  const label = (readFlagValue(argv, "--label") ?? "bug").trim();
+  const rawLabel = (readFlagValue(argv, "--label") ?? "bug").trim();
+  const label = rawLabel ? assertNonFlagOptionValue("--label", rawLabel) : "";
   const jsonMode = hasFlag(argv, "--json");
 
   if (isDryRunMode(argv)) {
@@ -468,7 +492,7 @@ function handleOpenPr(argv: readonly string[]): void {
     argv,
     'Usage: bun run upstream open-pr --title "..." --body "..." [--base main] [--skip-verify] [--dry-run] [--yes]',
   );
-  const baseBranch = (readFlagValue(argv, "--base") ?? "main").trim();
+  const baseBranch = assertNonFlagOptionValue("--base", (readFlagValue(argv, "--base") ?? "main").trim() || "main");
   const jsonMode = hasFlag(argv, "--json");
   const verify = runLocalChecks(hasFlag(argv, "--skip-verify"));
   if (!verify.ok) {

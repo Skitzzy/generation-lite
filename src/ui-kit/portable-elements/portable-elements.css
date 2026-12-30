@@ -1,0 +1,366 @@
+/* Generation Lite Base UI Kit — Portable Elements (.gl-pe-*) */
+
+.gl-pe-task-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+}
+
+.gl-pe-task-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--gl-muted);
+}
+
+.gl-pe-task-meta-label {
+  font-weight: 500;
+  color: var(--gl-fg-sub);
+}
+
+.gl-pe-task-date {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.gl-pe-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--gl-radius-pill);
+  flex-shrink: 0;
+  background: var(--gl-muted);
+}
+
+.gl-pe-dot-active {
+  background: var(--gl-dot-active);
+}
+
+.gl-pe-dot-review {
+  background: var(--gl-warning);
+}
+
+.gl-pe-dot-done {
+  background: var(--gl-success);
+}
+
+.gl-pe-task-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--gl-fg);
+  line-height: 1.35;
+}
+
+.gl-pe-task-body {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--gl-fg-sub);
+  line-height: 1.5;
+}
+
+.gl-pe-task-actions {
+  margin-top: auto;
+  padding-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gl-pe-push-right {
+  margin-left: auto;
+}
+
+.gl-pe-chat-row {
+  display: flex;
+  min-width: 0;
+}
+
+.gl-pe-chat-row-user {
+  justify-content: flex-end;
+}
+
+.gl-pe-chat-bubble {
+  max-width: min(82%, 680px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 18px;
+  background: var(--gl-surface-well);
+  color: var(--gl-fg);
+  background-repeat: no-repeat;
+  background-clip: padding-box;
+  min-width: 0;
+}
+
+.gl-pe-chat-row-user .gl-pe-chat-bubble {
+  background-color: #1d4ed8;
+  background-image: var(--gl-lit-bg);
+  color: var(--gl-accent-ink);
+}
+
+.gl-pe-chat-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11.5px;
+  color: var(--gl-muted);
+}
+
+.gl-pe-chat-row-user .gl-pe-chat-meta {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.gl-pe-chat-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.gl-pe-composer-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gl-pe-attach-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gl-pe-attach-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 8px;
+  border-radius: var(--gl-radius-md);
+  background: var(--gl-surface-well);
+  border: 1px solid var(--gl-border);
+  font-size: 12px;
+  color: var(--gl-fg);
+}
+
+.gl-pe-attach-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  object-fit: cover;
+  display: block;
+  color: transparent;
+  font-size: 0;
+}
+
+.gl-pe-attach-name {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gl-pe-attach-rm {
+  width: 24px;
+  min-height: 24px;
+  padding: 0;
+}
+
+.gl-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.gl-md-root {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gl-md-heading {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gl-fg);
+}
+
+.gl-md-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.gl-md-inline-code {
+  font-family: var(--gl-font-mono);
+  font-size: 12px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--gl-tonal);
+}
+
+.gl-md-link {
+  color: var(--gl-accent);
+  text-decoration: none;
+  font-weight: 550;
+}
+
+.gl-md-code-block {
+  border-radius: var(--gl-radius-md);
+  border: 1px solid var(--gl-border);
+  background: var(--gl-surface);
+  overflow: hidden;
+}
+
+.gl-md-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--gl-border);
+  background: var(--gl-surface-well);
+}
+
+.gl-md-code-lang {
+  font-family: var(--gl-font-mono);
+  font-size: 11.5px;
+  color: var(--gl-muted);
+}
+
+.gl-md-code-pre {
+  margin: 0;
+  padding: 10px 12px;
+  font-family: var(--gl-font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-x: auto;
+  color: var(--gl-fg);
+}
+
+.gl-pe-composer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.gl-pe-composer-input {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.gl-pe-foldout {
+  border-radius: var(--gl-radius-lg);
+  border: 1px solid var(--gl-border);
+  background: var(--gl-surface);
+  overflow: hidden;
+}
+
+.gl-pe-foldout-trigger {
+  width: 100%;
+  justify-content: space-between;
+  border-radius: 0;
+  padding: 10px 14px;
+  background: transparent;
+  color: var(--gl-fg);
+  font-weight: 600;
+}
+
+.gl-pe-foldout-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gl-pe-foldout-chevron {
+  display: inline-flex;
+  color: var(--gl-muted);
+  transition: transform var(--gl-dur-fold) var(--gl-ease-calm);
+}
+
+.gl-pe-foldout-open .gl-pe-foldout-chevron {
+  transform: rotate(180deg);
+}
+
+.gl-pe-foldout-region {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--gl-dur-fold) var(--gl-ease-calm),
+    opacity var(--gl-dur-panel) var(--gl-ease-calm);
+}
+
+.gl-pe-foldout-open .gl-pe-foldout-region {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.gl-pe-foldout-inner {
+  overflow: hidden;
+  border-radius: 0 0 var(--gl-radius-lg) var(--gl-radius-lg);
+}
+
+.gl-pe-foldout-content {
+  padding: 10px;
+  border-top: 1px solid var(--gl-border);
+}
+
+.gl-pe-foldout-content .gl-pe-task-card {
+  border: 0;
+  border-radius: 6px;
+  padding: 10px 12px;
+  background: var(--gl-surface-well);
+  box-shadow: none;
+}
+
+.gl-pe-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.gl-pe-filter-bar .gl-search-wrap {
+  flex: 1 1 200px;
+  width: auto;
+}
+
+@media (max-width: 680px) {
+  .gl-pe-chat-bubble {
+    max-width: 94%;
+    padding: 8px;
+    border-radius: 18px;
+  }
+
+  .gl-pe-chat-row-assistant .gl-pe-chat-bubble {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .gl-pe-filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .gl-pe-filter-bar .gl-search-wrap {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+}

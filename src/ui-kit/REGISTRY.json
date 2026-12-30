@@ -1,0 +1,188 @@
+{
+  "schemaVersion": "1.0.0",
+  "kitName": "Generation Lite Base UI Kit",
+  "kitEntry": "src/ui-kit/index.tsx",
+  "tokensCss": "src/ui-kit/tokens.css",
+  "cssPrefix": "--gl-",
+  "policy": "Import shared primitives, inline chat palette blocks, and portable elements from src/ui-kit/index.tsx as the single source of truth for every Space and view. Customize strictly through declared props and --gl-* CSS tokens without duplicating component styles.",
+  "primitives": [
+    "Button",
+    "Card",
+    "Badge",
+    "Input",
+    "SearchInput",
+    "Tabs",
+    "TabPanel",
+    "Dialog",
+    "EmptyState",
+    "SectionHeader",
+    "KeyValueRow",
+    "SegmentedControl",
+    "ToastNotice"
+  ],
+  "chatPaletteBlocks": [
+    {
+      "type": "quick_replies",
+      "description": "Interactive promptless or prompted option pills with clickable selection, settled state, and automatic resolution when the user replies in normal chat.",
+      "fenceLanguage": "gl-ui"
+    },
+    {
+      "type": "pill_strip",
+      "description": "Compact inline strip of semantic status and telemetry pills with tabular readouts.",
+      "fenceLanguage": "gl-ui"
+    },
+    {
+      "type": "link_cards",
+      "description": "Fail-closed URL cards allowing only https, http, or relative / paths while blocking javascript:, data:, and credentialed URLs.",
+      "fenceLanguage": "gl-ui"
+    },
+    {
+      "type": "metric_strip",
+      "description": "Tabular numeric KPI tiles with optional semantic delta indicators.",
+      "fenceLanguage": "gl-ui"
+    },
+    {
+      "type": "status_cards",
+      "description": "Semantic status rows with status indicator dots, titles, details, and status labels.",
+      "fenceLanguage": "gl-ui"
+    },
+    {
+      "type": "comparison_table",
+      "description": "Responsive horizontally scrollable comparison grid with validated clickable cell links.",
+      "fenceLanguage": "gl-ui"
+    },
+    {
+      "type": "callout",
+      "description": "Info, warn, success, and danger callout cards with hairline framing and readable contrast.",
+      "fenceLanguage": "gl-ui"
+    },
+    {
+      "type": "media_carousel",
+      "description": "Aspect-locked image or video carousel with safe URL validation, captions, and Prev/Next controls.",
+      "fenceLanguage": "gl-ui"
+    }
+  ],
+  "elements": [
+    {
+      "id": "task-card",
+      "exportName": "TaskCard",
+      "sourcePath": "src/ui-kit/portable-elements/task-card.tsx",
+      "cssPath": "src/ui-kit/portable-elements/portable-elements.css",
+      "cssRootScope": ".gl-pe-task-card",
+      "description": "Single-layer elevated task or note card with semantic status dot, category metadata, tabular date, and primary/secondary actions.",
+      "customizationSchema": {
+        "geometry": {
+          "radius": { "cssVar": "--gl-radius-xl", "default": "16px" },
+          "padding": { "cssVar": "--gl-space-4", "default": "16px" }
+        },
+        "surface": {
+          "background": { "cssVar": "--gl-surface-tile", "light": "#ffffff", "dark": "#151b25" },
+          "outline": { "cssVar": "--gl-border", "style": "hairline" }
+        },
+        "typography": {
+          "fontFamily": { "cssVar": "--gl-font-sans" },
+          "titleColor": { "cssVar": "--gl-fg" },
+          "bodyColor": { "cssVar": "--gl-fg-sub" }
+        },
+        "slots": ["statusLabel", "categoryLabel", "timestampLabel", "summary", "primaryActionLabel", "secondaryActionLabel"],
+        "states": ["open", "active", "review", "done", "light", "dark", "desktop-1440", "mobile-390"]
+      }
+    },
+    {
+      "id": "chat-composer",
+      "exportName": "ChatComposer",
+      "sourcePath": "src/ui-kit/portable-elements/chat-composer.tsx",
+      "cssPath": "src/ui-kit/portable-elements/portable-elements.css",
+      "cssRootScope": ".gl-pe-composer",
+      "description": "Accessible message composer combining Input and primary lit Button with 44px mobile touch targets.",
+      "customizationSchema": {
+        "geometry": {
+          "radius": { "cssVar": "--gl-radius-md", "default": "10px" },
+          "minHeightMobile": "44px"
+        },
+        "surface": {
+          "inputBackground": { "cssVar": "--gl-surface-well", "light": "#edf0f5", "dark": "#10151e" },
+          "ctaBackground": { "cssVar": "--gl-lit-bg" }
+        },
+        "typography": {
+          "fontFamily": { "cssVar": "--gl-font-sans" },
+          "placeholderColor": { "cssVar": "--gl-muted" }
+        },
+        "slots": ["placeholder", "submitLabel", "ariaLabel"],
+        "states": ["default", "focus", "disabled", "light", "dark", "desktop-1440", "mobile-390"]
+      }
+    },
+    {
+      "id": "chat-bubble",
+      "exportName": "ChatBubble",
+      "sourcePath": "src/ui-kit/portable-elements/chat-bubble.tsx",
+      "cssPath": "src/ui-kit/portable-elements/portable-elements.css",
+      "cssRootScope": ".gl-pe-chat-bubble",
+      "description": "Conversation message bubble for user and assistant turns with automatic fenced gl-ui chat palette rendering.",
+      "customizationSchema": {
+        "geometry": {
+          "radius": { "cssVar": "--gl-radius-lg", "default": "14px" },
+          "maxWidth": "min(82%, 680px)"
+        },
+        "surface": {
+          "assistantBackground": { "cssVar": "--gl-surface-well", "light": "#edf0f5", "dark": "#10151e" },
+          "userBackground": { "cssVar": "--gl-lit-bg" }
+        },
+        "typography": {
+          "fontFamily": { "cssVar": "--gl-font-sans" },
+          "metaColor": { "cssVar": "--gl-muted" }
+        },
+        "slots": ["sender", "senderLabel", "timestampLabel", "content", "onSelectQuickReply"],
+        "states": ["user", "assistant", "with-palette", "light", "dark", "desktop-1440", "mobile-390"]
+      }
+    },
+    {
+      "id": "artifact-foldout",
+      "exportName": "ArtifactFoldout",
+      "sourcePath": "src/ui-kit/portable-elements/artifact-foldout.tsx",
+      "cssPath": "src/ui-kit/portable-elements/portable-elements.css",
+      "cssRootScope": ".gl-pe-foldout",
+      "description": "Zero-snap disclosure foldout using CSS grid-template-rows animation for inline code, logs, or artifact details.",
+      "customizationSchema": {
+        "geometry": {
+          "radius": { "cssVar": "--gl-radius-lg", "default": "14px" },
+          "duration": { "cssVar": "--gl-dur-fold", "default": "240ms" }
+        },
+        "surface": {
+          "background": { "cssVar": "--gl-surface", "light": "#ffffff", "dark": "#151a23" },
+          "outline": { "cssVar": "--gl-border", "style": "hairline" }
+        },
+        "typography": {
+          "fontFamily": { "cssVar": "--gl-font-sans" },
+          "titleColor": { "cssVar": "--gl-fg" }
+        },
+        "slots": ["title", "badgeLabel", "badgeTone", "children"],
+        "states": ["collapsed", "expanded", "reduced-motion", "light", "dark", "desktop-1440", "mobile-390"]
+      }
+    },
+    {
+      "id": "search-filter-bar",
+      "exportName": "SearchFilterBar",
+      "sourcePath": "src/ui-kit/portable-elements/search-filter-bar.tsx",
+      "cssPath": "src/ui-kit/portable-elements/portable-elements.css",
+      "cssRootScope": ".gl-pe-filter-bar",
+      "description": "Single-row search and segmented category filter bar with conditional reset control.",
+      "customizationSchema": {
+        "geometry": {
+          "radius": { "cssVar": "--gl-radius-xl", "default": "16px" },
+          "gap": "12px"
+        },
+        "surface": {
+          "background": { "cssVar": "--gl-surface-tile", "light": "#ffffff", "dark": "#151b25" },
+          "outline": { "cssVar": "--gl-border", "style": "hairline" }
+        },
+        "typography": {
+          "fontFamily": { "cssVar": "--gl-font-sans" },
+          "placeholderColor": { "cssVar": "--gl-muted" }
+        },
+        "slots": ["query", "filterValue", "filterOptions", "defaultFilterValue"],
+        "states": ["default", "filtered", "reset-visible", "light", "dark", "desktop-1440", "mobile-390"]
+      }
+    }
+  ]
+}

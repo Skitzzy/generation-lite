@@ -99,12 +99,12 @@ function MicIcon({ active }: { readonly active: boolean }): React.JSX.Element {
         width="6"
         height="11"
         rx="3"
-        stroke={active ? "var(--dk-danger)" : "currentColor"}
+        stroke={active ? "var(--gl-danger)" : "currentColor"}
         strokeWidth="1.8"
       />
       <path
         d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"
-        stroke={active ? "var(--dk-danger)" : "currentColor"}
+        stroke={active ? "var(--gl-danger)" : "currentColor"}
         strokeWidth="1.8"
         strokeLinecap="round"
       />
@@ -134,7 +134,7 @@ function VoiceSetupDialog({ open, info, errorText, onOpenChange }: VoiceSetupDia
           <DialogClose className="gl-btn gl-btn-tonal">Close</DialogClose>
         </div>
         {errorText ? (
-          <p className="gl-card-body" style={{ color: "var(--dk-danger)" }}>
+          <p className="gl-card-body" style={{ color: "var(--gl-danger)" }}>
             {errorText}
           </p>
         ) : null}
@@ -282,7 +282,7 @@ export function VoiceMicButton({ onTranscript, disabled = false }: VoiceMicButto
     <>
       <Button
         type="button"
-        className="gl-icon-btn"
+        className="gl-btn gl-btn-tonal gl-btn-icon"
         disabled={disabled || phase === "transcribing"}
         onClick={toggleRecording}
         aria-label={label}

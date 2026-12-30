@@ -52,6 +52,42 @@ export interface WorkspaceStats {
   readonly runnerRuns: number;
 }
 
+export interface WorkspaceSearchResults {
+  readonly query: string;
+  readonly tickets: readonly TicketRecord[];
+  readonly messages: readonly ChatMessageRecord[];
+  readonly notes: readonly SpaceNoteRecord[];
+}
+
+interface TicketSqlRow {
+  readonly id: string;
+  readonly title: string;
+  readonly summary: string;
+  readonly status: string;
+  readonly priority: number;
+  readonly space: string;
+  readonly created_at: string;
+  readonly updated_at: string;
+}
+
+interface MessageSqlRow {
+  readonly id: string;
+  readonly role: string;
+  readonly content: string;
+  readonly ticket_id: string | null;
+  readonly created_at: string;
+}
+
+interface SpaceNoteSqlRow {
+  readonly id: string;
+  readonly space: string;
+  readonly title: string;
+  readonly body: string;
+  readonly tags_json: string;
+  readonly created_at: string;
+  readonly updated_at: string;
+}
+
 export const VALID_SPACES: readonly SpaceKey[] = ["brain", "health", "music", "projects"];
 export const VALID_STATUSES: readonly TicketStatus[] = ["open", "active", "review", "done"];
 
@@ -148,9 +184,36 @@ export class GenerationStore {
       body: "Copy data/generation.db and your local Brain markdown folder to back up or move your entire workspace between computers.",
       tags: ["Privacy"],
     });
+    const starterPalette = JSON.stringify({
+      blocks: [
+        {
+          type: "pill_strip",
+          items: [
+            { label: "Storage", value: "Local SQLite", tone: "success" },
+            { label: "UI Kit", value: "Bundled", tone: "accent" },
+            { label: "Search", value: "Cmd/Ctrl+K", tone: "neutral" },
+          ],
+        },
+        {
+          type: "quick_replies",
+          prompt: "Where would you like to start?",
+          options: [
+            { id: "status", label: "Workspace Status", value: "/status", recommended: true },
+            { id: "palette", label: "All Inline Elements", value: "/palette" },
+            { id: "skills", label: "Browse Workflows", value: "/skills" },
+          ],
+        },
+      ],
+    });
     this.addMessage(
       "orchestrator",
-      "Generation Lite is running locally on SQLite. Use the quick commands below or type /ticket, /note, /skills, or /status to drive your workspace.",
+      [
+        "Generation Lite is running locally on SQLite. Use **Cmd/Ctrl+K** to search tickets, chat, and spaces, drop images or files here, or run `/status`, `/palette`, `/ticket`, or `/note`.",
+        "",
+        "```gl-ui",
+        starterPalette,
+        "```",
+      ].join("\n"),
       null,
     );
     return true;
@@ -330,6 +393,66 @@ export class GenerationStore {
     return { tickets, openTickets, notes, messages, runnerRuns };
   }
 
+  searchWorkspace(rawQuery: string, limit = 15): WorkspaceSearchResults {
+    const query = rawQuery.trim().slice(0, 120);
+    const bounded = Math.max(1, Math.min(limit, 30));
+    if (!query) {
+      return {
+        query: "",
+        tickets: this.listTickets().slice(0, bounded),
+        messages: this.listMessages(bounded),
+        notes: this.listAllSpaceNotes(bounded),
+      };
+    }
+    const pattern = `%${query}%`;
+    const ticketRows = this.db
+      .query<TicketSqlRow, [string, string, string, number]>(
+        `SELECT id, title, summary, status, priority, space, created_at, updated_at
+         FROM tickets
+         WHERE title LIKE ? COLLATE NOCASE OR summary LIKE ? COLLATE NOCASE OR space LIKE ? COLLATE NOCASE
+         ORDER BY updated_at DESC LIMIT ?`,
+      )
+      .all(pattern, pattern, pattern, bounded);
+    const msgRows = this.db
+      .query<MessageSqlRow, [string, number]>(
+        `SELECT id, role, content, ticket_id, created_at
+         FROM messages
+         WHERE content LIKE ? COLLATE NOCASE
+         ORDER BY created_at DESC LIMIT ?`,
+      )
+      .all(pattern, bounded);
+    const noteRows = this.db
+      .query<SpaceNoteSqlRow, [string, string, string, number]>(
+        `SELECT id, space, title, body, tags_json, created_at, updated_at
+         FROM space_notes
+         WHERE title LIKE ? COLLATE NOCASE OR body LIKE ? COLLATE NOCASE OR space LIKE ? COLLATE NOCASE
+         ORDER BY updated_at DESC LIMIT ?`,
+      )
+      .all(pattern, pattern, pattern, bounded);
+    return {
+      query,
+      tickets: ticketRows.map(mapTypedTicketRow),
+      messages: msgRows.map((row) => ({
+        id: String(row.id),
+        role: row.role === "user" ? "user" : "orchestrator",
+        content: String(row.content),
+        ticketId: row.ticket_id ? String(row.ticket_id) : null,
+        createdAt: String(row.created_at),
+      })),
+      notes: noteRows.map(mapTypedSpaceNoteRow),
+    };
+  }
+
+  private listAllSpaceNotes(limit: number): SpaceNoteRecord[] {
+    const rows = this.db
+      .query<SpaceNoteSqlRow, [number]>(
+        `SELECT id, space, title, body, tags_json, created_at, updated_at
+         FROM space_notes ORDER BY updated_at DESC LIMIT ?`,
+      )
+      .all(limit);
+    return rows.map(mapTypedSpaceNoteRow);
+  }
+
   close(): void {
     this.db.close();
   }
@@ -338,6 +461,31 @@ export class GenerationStore {
 function clampPriority(value: number): number {
   if (!Number.isFinite(value)) return 2;
   return Math.max(1, Math.min(3, Math.round(value)));
+}
+
+function mapTypedTicketRow(row: TicketSqlRow): TicketRecord {
+  return {
+    id: String(row.id),
+    title: String(row.title),
+    summary: String(row.summary),
+    status: isValidStatus(row.status) ? row.status : "open",
+    priority: clampPriority(Number(row.priority)),
+    space: isValidSpace(row.space) ? row.space : "brain",
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at),
+  };
+}
+
+function mapTypedSpaceNoteRow(row: SpaceNoteSqlRow): SpaceNoteRecord {
+  return {
+    id: String(row.id),
+    space: isValidSpace(row.space) ? row.space : "brain",
+    title: String(row.title),
+    body: String(row.body),
+    tags: parseTags(row.tags_json),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at),
+  };
 }
 
 function mapTicketRow(row: Record<string, unknown>): TicketRecord {

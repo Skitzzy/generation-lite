@@ -94,7 +94,7 @@
     {
       "name": "ui-craft-polish",
       "category": "Design",
-      "description": "Audit and refine web interfaces on desktop and mobile to eliminate clutter, overflow, and layout defects.",
+      "description": "Build and polish web interfaces using src/ui-kit/ tokens, primitives, chat palette blocks, and REGISTRY.json on desktop and mobile.",
       "path": "skills/ui-craft-polish/SKILL.md"
     },
     {

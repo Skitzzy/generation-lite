@@ -1,15 +1,9 @@
 import * as React from "react";
-import { Button } from "@ui-sdk/react/button";
-import {
-  Dialog,
-  DialogBackdrop,
-  DialogClose,
-  DialogContent,
-  DialogTitle,
-} from "@ui-sdk/react/dialog";
-import { Tabs, TabsIndicator, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
+import { Tabs as SdkTabs, TabsIndicator, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
+import { Badge, Button, Dialog, ToastNotice } from "../ui-kit/index.tsx";
 import { BoardView } from "./BoardView.tsx";
 import { ChatView } from "./ChatView.tsx";
+import { CommandSearchModal } from "./CommandSearchModal.tsx";
 import { SpacesView } from "./SpacesView.tsx";
 import {
   type ChatItem,
@@ -21,6 +15,7 @@ import {
   type TabKey,
   type TicketItem,
 } from "./types.ts";
+import { UiKitView } from "./UiKitView.tsx";
 import { UpdateStatusChip } from "./UpdateStatusChip.tsx";
 import { WorkflowsView } from "./WorkflowsView.tsx";
 
@@ -37,6 +32,21 @@ function resolveInitialTheme(): ThemeMode {
     // Ignore storage restriction
   }
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function resolveInitialTab(): TabKey {
+  const params = new URLSearchParams(window.location.search);
+  const fromQuery = params.get("tab");
+  if (
+    fromQuery === "chat" ||
+    fromQuery === "board" ||
+    fromQuery === "spaces" ||
+    fromQuery === "workflows" ||
+    fromQuery === "ui-kit"
+  ) {
+    return fromQuery;
+  }
+  return "chat";
 }
 
 async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
@@ -58,7 +68,16 @@ function BrandMark(): React.JSX.Element {
       aria-hidden="true"
     >
       <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" stroke="currentColor" strokeWidth="1.8" />
-      <circle cx="12" cy="12" r="3.5" fill="var(--dk-tahoe-dot)" />
+      <circle cx="12" cy="12" r="3.5" fill="var(--gl-dot-active)" />
+    </svg>
+  );
+}
+
+function SearchIcon(): React.JSX.Element {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="11" cy="11" r="6.8" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M16.2 16.2L20.5 20.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   );
 }
@@ -92,8 +111,19 @@ function ThemeIcon({ theme }: { readonly theme: ThemeMode }): React.JSX.Element 
 function IssueIcon(): React.JSX.Element {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.8" />
-      <circle cx="12" cy="12" r="2.1" fill="currentColor" />
+      <path
+        d="M9 7.5a3 3 0 0 1 6 0M7.5 10.5h9v4a4.5 4.5 0 0 1-9 0v-4Z"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M12 10.5v8.5M4.5 9.5l3 1.5M19.5 9.5l-3 1.5M4 14h3.5M16.5 14H20M5 18l2.8-1.5M19 18l-2.8-1.5"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -108,8 +138,9 @@ const UPSTREAM_CLI_SNIPPET = [
 
 export function App(): React.JSX.Element {
   const [theme, setTheme] = React.useState<ThemeMode>(() => resolveInitialTheme());
-  const [tab, setTab] = React.useState<TabKey>("board");
+  const [tab, setTab] = React.useState<TabKey>(() => resolveInitialTab());
   const [activeSpace, setActiveSpace] = React.useState<SpaceKey>("brain");
+  const [searchOpen, setSearchOpen] = React.useState(false);
   const [upstreamOpen, setUpstreamOpen] = React.useState(false);
   const [tickets, setTickets] = React.useState<TicketItem[]>([]);
   const [messages, setMessages] = React.useState<ChatItem[]>([]);
@@ -121,6 +152,17 @@ export function App(): React.JSX.Element {
   React.useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+
+  React.useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const runSafe = React.useCallback(async (action: () => Promise<void>) => {
     try {
@@ -237,42 +279,75 @@ export function App(): React.JSX.Element {
 
   return (
     <div className="gl-shell">
-      <Tabs
-        className="gl-tabs-root"
+      <SdkTabs
+        className="gl-tabs-root gl-shell-tabs"
         value={tab}
         onValueChange={(value) => {
-          if (value === "board" || value === "chat" || value === "spaces" || value === "workflows") {
+          if (
+            value === "chat" ||
+            value === "board" ||
+            value === "spaces" ||
+            value === "workflows" ||
+            value === "ui-kit"
+          ) {
             setTab(value);
           }
         }}
       >
-        <header className="gl-header">
-          <div className="gl-header-inner">
+        <aside className="gl-rail" aria-label="Primary navigation">
+          <div className="gl-rail-top">
             <div className="gl-brand">
               <BrandMark />
               <span className="gl-brand-name">Generation Lite</span>
-              {health?.ok ? <span className="gl-local-pill">Local SQLite</span> : null}
             </div>
+          </div>
 
-            <TabsList className="gl-tablist" aria-label="Workspace sections">
-              <TabsIndicator className="gl-tab-indicator" />
-              <TabsTab className="gl-tab" value="board">Board</TabsTab>
-              <TabsTab className="gl-tab" value="chat">Chat</TabsTab>
-              <TabsTab className="gl-tab" value="spaces">Spaces</TabsTab>
-              <TabsTab className="gl-tab" value="workflows">Workflows</TabsTab>
-            </TabsList>
+          <Button
+            variant="tonal"
+            className="gl-rail-search-btn"
+            onClick={() => setSearchOpen(true)}
+            aria-label="Search workspace (Cmd+K)"
+          >
+            <span className="gl-rail-search-left">
+              <SearchIcon />
+              <span>Search</span>
+            </span>
+            <kbd className="gl-kbd">⌘K</kbd>
+          </Button>
 
+          <TabsList className="gl-tablist gl-rail-tablist" aria-label="Workspace sections">
+            <TabsIndicator className="gl-tab-indicator gl-rail-tab-indicator" />
+            <TabsTab className="gl-tab gl-rail-tab" value="chat">Chat</TabsTab>
+            <TabsTab className="gl-tab gl-rail-tab" value="board">Board</TabsTab>
+            <TabsTab className="gl-tab gl-rail-tab" value="spaces">Spaces</TabsTab>
+            <TabsTab className="gl-tab gl-rail-tab" value="workflows">Workflows</TabsTab>
+            <TabsTab className="gl-tab gl-rail-tab" value="ui-kit">UI Kit</TabsTab>
+          </TabsList>
+
+          <div className="gl-rail-footer">
+            {health?.ok ? <Badge className="gl-local-pill">Local SQLite</Badge> : null}
             <div className="gl-header-actions">
+              <Button
+                variant="tonal"
+                iconOnly
+                className="gl-mobile-search-btn"
+                onClick={() => setSearchOpen(true)}
+                aria-label="Open universal search"
+              >
+                <SearchIcon />
+              </Button>
               <UpdateStatusChip />
               <Button
-                className="gl-icon-btn"
+                variant="tonal"
+                iconOnly
                 onClick={() => setUpstreamOpen(true)}
                 aria-label="Report bug or view upstream issues"
               >
                 <IssueIcon />
               </Button>
               <Button
-                className="gl-icon-btn"
+                variant="tonal"
+                iconOnly
                 onClick={() => toggleTheme()}
                 aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
               >
@@ -280,17 +355,24 @@ export function App(): React.JSX.Element {
               </Button>
             </div>
           </div>
-        </header>
+        </aside>
 
         <main className="gl-main">
           {errorBanner ? (
-            <div className="gl-error-bar" role="alert">
-              <span>{errorBanner}</span>
-              <Button className="gl-btn gl-btn-ghost" onClick={() => setErrorBanner(null)}>
-                Dismiss
-              </Button>
+            <div className="gl-error-slot">
+              <ToastNotice message={errorBanner} tone="danger" onDismiss={() => setErrorBanner(null)} />
             </div>
           ) : null}
+
+          <TabsPanel className="gl-panel" value="chat">
+            <ChatView
+              messages={messages}
+              tickets={tickets}
+              health={health}
+              onSendMessage={handleSendMessage}
+              onAdvanceStatus={handleAdvanceStatus}
+            />
+          </TabsPanel>
 
           <TabsPanel className="gl-panel" value="board">
             <BoardView
@@ -299,10 +381,6 @@ export function App(): React.JSX.Element {
               onAdvanceStatus={handleAdvanceStatus}
               onDeleteTicket={handleDeleteTicket}
             />
-          </TabsPanel>
-
-          <TabsPanel className="gl-panel" value="chat">
-            <ChatView messages={messages} health={health} onSendMessage={handleSendMessage} />
           </TabsPanel>
 
           <TabsPanel className="gl-panel" value="spaces">
@@ -318,39 +396,49 @@ export function App(): React.JSX.Element {
           <TabsPanel className="gl-panel" value="workflows">
             <WorkflowsView skills={skills} onLoadSkill={handleLoadSkill} />
           </TabsPanel>
-        </main>
-      </Tabs>
 
-      <Dialog open={upstreamOpen} onOpenChange={(next) => setUpstreamOpen(next)}>
-        <DialogBackdrop className="gl-dialog-backdrop" />
-        <DialogContent className="gl-dialog-content">
-          <div className="gl-dialog-header">
-            <DialogTitle className="gl-dialog-title">Issues &amp; Bug Reports</DialogTitle>
-            <DialogClose className="gl-btn gl-btn-tonal">Close</DialogClose>
-          </div>
-          <p className="gl-card-body">
-            List issues, file scrubbed bug reports, or open PRs on Skitzzy/generation-lite using your own GitHub auth.
-          </p>
-          <pre className="gl-skill-pre">{UPSTREAM_CLI_SNIPPET}</pre>
-          <div className="gl-card-actions">
-            <a
-              className="gl-btn gl-btn-lit"
-              href="https://github.com/Skitzzy/generation-lite/issues/new/choose"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Report Bug
-            </a>
-            <a
-              className="gl-btn gl-btn-tonal"
-              href="https://github.com/Skitzzy/generation-lite/issues"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Browse Issues
-            </a>
-          </div>
-        </DialogContent>
+          <TabsPanel className="gl-panel" value="ui-kit">
+            <UiKitView theme={theme} />
+          </TabsPanel>
+        </main>
+      </SdkTabs>
+
+      <CommandSearchModal
+        open={searchOpen}
+        onOpenChange={setSearchOpen}
+        onNavigate={(nextTab, nextSpace) => {
+          setTab(nextTab);
+          if (nextSpace) setActiveSpace(nextSpace);
+        }}
+      />
+
+      <Dialog
+        open={upstreamOpen}
+        onOpenChange={(next) => setUpstreamOpen(next)}
+        title="Issues & Bug Reports"
+      >
+        <p className="gl-card-body">
+          List issues, file scrubbed bug reports, or open PRs on Skitzzy/generation-lite using your own GitHub auth.
+        </p>
+        <pre className="gl-skill-pre">{UPSTREAM_CLI_SNIPPET}</pre>
+        <div className="gl-card-actions">
+          <a
+            className="gl-btn gl-btn-lit"
+            href="https://github.com/Skitzzy/generation-lite/issues/new/choose"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Report Bug
+          </a>
+          <a
+            className="gl-btn gl-btn-tonal"
+            href="https://github.com/Skitzzy/generation-lite/issues"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Browse Issues
+          </a>
+        </div>
       </Dialog>
     </div>
   );

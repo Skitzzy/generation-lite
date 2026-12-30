@@ -1,5 +1,18 @@
-import { copyFileSync, existsSync, mkdirSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+
+const CSS_LAYERS: readonly string[] = [
+  "src/ui-kit/tokens.css",
+  "src/ui-kit/primitives.css",
+  "src/ui-kit/chat-palette.css",
+  "src/ui-kit/portable-elements/portable-elements.css",
+  "src/ui/styles.css",
+];
+
+function bundleCss(baseDir: string, outFile: string): void {
+  const chunks = CSS_LAYERS.map((relPath) => readFileSync(join(baseDir, relPath), "utf8").trim());
+  writeFileSync(outFile, `${chunks.join("\n\n")}\n`, "utf8");
+}
 
 async function buildUi(): Promise<void> {
   const baseDir = resolve(process.cwd());
@@ -24,7 +37,7 @@ async function buildUi(): Promise<void> {
     }
     process.exit(1);
   }
-  copyFileSync(join(baseDir, "src", "ui", "styles.css"), join(outDir, "app.css"));
+  bundleCss(baseDir, join(outDir, "app.css"));
   copyFileSync(join(baseDir, "src", "ui", "index.html"), join(outDir, "index.html"));
   console.log("Built public/app.js, public/app.css, and public/index.html");
 }

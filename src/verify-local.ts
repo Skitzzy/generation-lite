@@ -1,4 +1,4 @@
-import { rmSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { startGenerationServer } from "./server.ts";
 
@@ -13,7 +13,7 @@ async function run(): Promise<void> {
   const testDataDir = join(baseDir, "data", ".verify-local-run");
   rmSync(testDataDir, { recursive: true, force: true });
   const dbPath = join(testDataDir, "generation.db");
-  const { server, store } = startGenerationServer({
+  const { server, store, updater } = startGenerationServer({
     baseDir,
     port: 0,
     host: "127.0.0.1",
@@ -78,12 +78,52 @@ async function run(): Promise<void> {
       })
     ).json()) as { assistantMessage: { content: string } };
     assertCondition(
-      chatRes.assistantMessage?.content.includes("Local workspace status"),
-      "POST /api/chat /status must reply with workspace summary",
+      chatRes.assistantMessage?.content.includes("Local workspace status") &&
+        chatRes.assistantMessage?.content.includes("```gl-ui"),
+      "POST /api/chat /status must reply with workspace summary and gl-ui palette block",
     );
+
+    const registryPath = join(baseDir, "src", "ui-kit", "REGISTRY.json");
+    assertCondition(existsSync(registryPath), "Missing src/ui-kit/REGISTRY.json");
+    // boundary-ok: standalone zero-dependency local smoke verifier validates parsed REGISTRY.json fields explicitly
+    const parsedRegistry: unknown = JSON.parse(readFileSync(registryPath, "utf8"));
+    const registryMap =
+      typeof parsedRegistry === "object" && parsedRegistry !== null && !Array.isArray(parsedRegistry)
+        ? new Map<string, unknown>(Object.entries(parsedRegistry))
+        : new Map<string, unknown>();
+    const elements = registryMap.get("elements");
+    const chatPaletteBlocks = registryMap.get("chatPaletteBlocks");
+    assertCondition(
+      Array.isArray(elements) && elements.length >= 5,
+      "src/ui-kit/REGISTRY.json must declare at least 5 portable elements",
+    );
+    assertCondition(
+      Array.isArray(chatPaletteBlocks) && chatPaletteBlocks.length === 8,
+      "src/ui-kit/REGISTRY.json must declare all 8 chat palette blocks",
+    );
+
+    const searchRes = (await (await fetch(`${origin}/api/search?q=Local`)).json()) as {
+      tickets: readonly unknown[];
+      notes: readonly unknown[];
+      messages: readonly unknown[];
+    };
+    assertCondition(
+      searchRes.tickets.length > 0 || searchRes.notes.length > 0 || searchRes.messages.length > 0,
+      "GET /api/search?q=Local must return matching records",
+    );
+
+    const form = new FormData();
+    form.append("file", new File(["hello local upload"], "note.txt", { type: "text/plain" }));
+    const uploadRes = await fetch(`${origin}/api/uploads`, { method: "POST", body: form });
+    assertCondition(uploadRes.status === 201, `POST /api/uploads expected 201, got ${uploadRes.status}`);
+    const uploadJson = (await uploadRes.json()) as { file: { url: string } };
+    const fetchUploaded = await fetch(`${origin}${uploadJson.file.url}`);
+    assertCondition(fetchUploaded.status === 200, "GET /api/uploads/:name must serve uploaded file");
+    assertCondition((await fetchUploaded.text()) === "hello local upload", "Uploaded file body mismatch");
 
     console.log(`verify-local PASS (port=${server.port}, skills=${health.skillCount})`);
   } finally {
+    updater.stop();
     server.stop(true);
     store.close();
     rmSync(testDataDir, { recursive: true, force: true });

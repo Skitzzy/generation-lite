@@ -125,10 +125,10 @@ function formatChipLabel(status: UpdateStatusView): string {
 }
 
 function dotColorForState(state: UpdaterState): string {
-  if (state === "dirty-blocked") return "var(--dk-warning)";
-  if (state === "rolled-back") return "var(--dk-danger)";
-  if (state === "updated") return "var(--dk-success)";
-  return "var(--dk-tahoe-dot)";
+  if (state === "dirty-blocked") return "var(--gl-warning)";
+  if (state === "rolled-back") return "var(--gl-danger)";
+  if (state === "updated") return "var(--gl-success)";
+  return "var(--gl-dot-active)";
 }
 
 function isActionableState(state: UpdaterState): boolean {
@@ -164,8 +164,8 @@ const CHIP_STYLE: React.CSSProperties = {
   padding: "0 11px",
   border: 0,
   borderRadius: 9,
-  background: "var(--dk-tonal)",
-  color: "var(--fg)",
+  background: "var(--gl-tonal)",
+  color: "var(--gl-fg)",
   fontFamily: "inherit",
   fontSize: 12.5,
   fontWeight: 550,
@@ -182,7 +182,7 @@ const ROW_STYLE: React.CSSProperties = {
   gap: 12,
   padding: "10px 12px",
   borderRadius: 10,
-  background: "var(--surface-well)",
+  background: "var(--gl-surface-well)",
 };
 
 function buildSwitchTrackStyle(enabled: boolean, disabled: boolean): React.CSSProperties {
@@ -195,10 +195,10 @@ function buildSwitchTrackStyle(enabled: boolean, disabled: boolean): React.CSSPr
     padding: 2,
     border: 0,
     borderRadius: 999,
-    background: enabled ? "var(--dk-tahoe-blue)" : "var(--border-strong)",
+    background: enabled ? "var(--gl-accent)" : "var(--gl-border-strong)",
     cursor: disabled ? "not-allowed" : "pointer",
     opacity: disabled ? 0.55 : 1,
-    transition: "background-color 160ms var(--ease-calm)",
+    transition: "background-color 160ms var(--gl-ease-calm)",
     flexShrink: 0,
   };
 }
@@ -210,7 +210,7 @@ function buildSwitchThumbStyle(enabled: boolean): React.CSSProperties {
     borderRadius: 999,
     background: "#ffffff",
     transform: enabled ? "translateX(18px)" : "translateX(0px)",
-    transition: "transform 160ms var(--ease-calm)",
+    transition: "transform 160ms var(--gl-ease-calm)",
   };
 }
 
@@ -239,7 +239,7 @@ function canApplyCleanly(status: UpdateStatusView): boolean {
 function UpdateNoticeSection({ status }: { readonly status: UpdateStatusView }): React.JSX.Element | null {
   if (status.state === "rolled-back" && status.rollbackReason) {
     return (
-      <p className="gl-card-body" style={{ color: "var(--dk-danger)" }}>
+      <p className="gl-card-body" style={{ color: "var(--gl-danger)" }}>
         Rolled back to {shortSha(status.currentSha)}: {status.rollbackReason}
       </p>
     );
@@ -258,7 +258,7 @@ function UpdateNoticeSection({ status }: { readonly status: UpdateStatusView }):
   }
   if (status.state === "updated" && status.restartRequired) {
     return (
-      <p className="gl-card-body" style={{ color: "var(--dk-success)" }}>
+      <p className="gl-card-body" style={{ color: "var(--gl-success)" }}>
         Updated to {shortSha(status.currentSha)}. Restart Generation Lite to load the new build.
       </p>
     );
@@ -292,7 +292,7 @@ function UpdateDialog(props: UpdateDialogProps): React.JSX.Element {
         <UpdateNoticeSection status={status} />
 
         {actionError ? (
-          <p className="gl-card-body" style={{ color: "var(--dk-danger)" }}>
+          <p className="gl-card-body" style={{ color: "var(--gl-danger)" }}>
             {actionError}
           </p>
         ) : null}
@@ -301,10 +301,10 @@ function UpdateDialog(props: UpdateDialogProps): React.JSX.Element {
           <div>
             <strong style={{ fontSize: 13.5 }}>Auto-update</strong>
             {status.envAutoUpdateDisabled ? (
-              <div style={{ fontSize: 12, color: "var(--muted)" }}>Disabled by GENERATION_AUTO_UPDATE=off</div>
+              <div style={{ fontSize: 12, color: "var(--gl-muted)" }}>Disabled by GENERATION_AUTO_UPDATE=off</div>
             ) : null}
           </div>
-          <button
+          <Button
             type="button"
             role="switch"
             aria-checked={status.autoUpdateEnabled}
@@ -314,7 +314,7 @@ function UpdateDialog(props: UpdateDialogProps): React.JSX.Element {
             style={buildSwitchTrackStyle(status.autoUpdateEnabled, switchDisabled)}
           >
             <span style={buildSwitchThumbStyle(status.autoUpdateEnabled)} />
-          </button>
+          </Button>
         </div>
 
         <div className="gl-card-actions">
@@ -421,12 +421,12 @@ export function UpdateStatusChip(): React.JSX.Element | null {
           aria-label="Open workspace update status"
           data-update-state={status.state}
         >
-          <span className="gl-dot" style={{ background: dotColorForState(status.state) }} />
+          <span className="gl-pe-dot" style={{ background: dotColorForState(status.state) }} />
           <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{formatChipLabel(status)}</span>
         </Button>
       ) : (
         <Button
-          className="gl-icon-btn"
+          className="gl-btn gl-btn-tonal gl-btn-icon"
           onClick={() => setOpen(true)}
           aria-label="Workspace updates"
           data-update-state={status.state}

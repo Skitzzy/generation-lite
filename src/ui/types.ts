@@ -1,6 +1,6 @@
 export type TicketStatus = "open" | "active" | "review" | "done";
 export type SpaceKey = "brain" | "health" | "music" | "projects";
-export type TabKey = "board" | "chat" | "spaces" | "workflows";
+export type TabKey = "board" | "chat" | "spaces" | "workflows" | "ui-kit";
 
 export interface TicketItem {
   readonly id: string;

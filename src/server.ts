@@ -1,7 +1,8 @@
-import { existsSync, readFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { arch, platform } from "node:os";
-import { join, resolve } from "node:path";
-import { GenerationStore, isValidSpace, isValidStatus, resolveDbPath } from "./db.ts";
+import { extname, join, resolve } from "node:path";
+import { GenerationStore, isValidSpace, isValidStatus, resolveDataDir, resolveDbPath } from "./db.ts";
 import { processOrchestratorMessage } from "./orchestrator.ts";
 import { listBundledSkills, readBundledSkill } from "./skills.ts";
 import { createUpdateController, RESTART_EXIT_CODE, type UpdateController } from "./updater.ts";
@@ -16,12 +17,42 @@ export interface ServerConfig {
 }
 
 const MAX_BODY_BYTES = 1024 * 1024;
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+const SAFE_UPLOAD_NAME_RE = /^[a-z0-9][a-z0-9._-]{0,80}$/i;
+const ALLOWED_UPLOAD_MIME_BY_EXT: Readonly<Record<string, string>> = {
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".gif": "image/gif",
+  ".txt": "text/plain; charset=utf-8",
+  ".md": "text/markdown; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".pdf": "application/pdf",
+};
+const ALLOWED_UPLOAD_EXT_BY_MIME: Readonly<Record<string, string>> = {
+  "image/png": ".png",
+  "image/jpeg": ".jpg",
+  "image/webp": ".webp",
+  "image/gif": ".gif",
+  "text/plain": ".txt",
+  "text/markdown": ".md",
+  "application/json": ".json",
+  "application/pdf": ".pdf",
+};
+const IMAGE_UPLOAD_EXTS = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif"]);
 const MUTATION_METHODS = new Set(["POST", "PATCH", "DELETE"]);
 const JSON_BODY_METHODS = new Set(["POST", "PATCH"]);
 const ALLOWED_FETCH_SITES = new Set(["same-origin", "same-site", "none"]);
 
 const FAVICON_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" stroke="#0e131a" stroke-width="1.8" fill="#ffffff"/><circle cx="12" cy="12" r="3.5" fill="#2f6bff"/></svg>';
+
+const SPECIMEN_DAYLIGHT_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none"><rect width="640" height="360" fill="#f6f7f9"/><rect x="36" y="32" width="568" height="296" rx="18" fill="#ffffff" stroke="#dfe4ec" stroke-width="2"/><rect x="64" y="64" width="220" height="20" rx="6" fill="#0e131a"/><rect x="64" y="100" width="320" height="12" rx="6" fill="#c5cedb"/><rect x="64" y="142" width="160" height="140" rx="12" fill="#edf0f5"/><rect x="240" y="142" width="160" height="140" rx="12" fill="#edf0f5"/><rect x="416" y="142" width="160" height="140" rx="12" fill="#1e4ed8"/><circle cx="496" cy="212" r="24" fill="#ffffff" fill-opacity="0.22"/></svg>';
+
+const SPECIMEN_MIDNIGHT_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none"><rect width="640" height="360" fill="#0c0f14"/><rect x="36" y="32" width="568" height="296" rx="18" fill="#151a23" stroke="#2c3547" stroke-width="2"/><rect x="64" y="64" width="220" height="20" rx="6" fill="#f4f6fa"/><rect x="64" y="100" width="320" height="12" rx="6" fill="#475569"/><rect x="64" y="142" width="160" height="140" rx="12" fill="#10151e" stroke="#263042" stroke-width="1.5"/><rect x="240" y="142" width="160" height="140" rx="12" fill="#10151e" stroke="#263042" stroke-width="1.5"/><rect x="416" y="142" width="160" height="140" rx="12" fill="#2563eb"/><circle cx="496" cy="212" r="24" fill="#7db0ff" fill-opacity="0.32"/></svg>';
 
 const SECURITY_HEADERS: Readonly<Record<string, string>> = {
   "x-content-type-options": "nosniff",
@@ -53,7 +84,29 @@ function isAllowedOrigin(origin: string, bindHost: string): boolean {
   return pattern.test(origin.trim());
 }
 
-function validateMutationRequest(req: Request, bindHost: string): Response | null {
+function validateUploadContentHeaders(req: Request, contentType: string): Response | null {
+  if (!contentType.startsWith("multipart/form-data")) {
+    return jsonResponse({ error: "Content-Type must be multipart/form-data" }, 415);
+  }
+  const uploadLen = Number(req.headers.get("content-length") ?? "0");
+  if (Number.isFinite(uploadLen) && uploadLen > MAX_UPLOAD_BYTES + 65536) {
+    return jsonResponse({ error: "Upload exceeds 10 MiB limit" }, 413);
+  }
+  return null;
+}
+
+function validateJsonContentHeaders(req: Request, contentType: string): Response | null {
+  if (!contentType.startsWith("application/json")) {
+    return jsonResponse({ error: "Content-Type must be application/json" }, 415);
+  }
+  const contentLength = Number(req.headers.get("content-length") ?? "0");
+  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+    return jsonResponse({ error: "Request body exceeds 1 MiB limit" }, 413);
+  }
+  return null;
+}
+
+function validateMutationRequest(req: Request, url: URL, bindHost: string): Response | null {
   if (!MUTATION_METHODS.has(req.method)) return null;
   const origin = req.headers.get("origin");
   if (origin && !isAllowedOrigin(origin, bindHost)) {
@@ -65,14 +118,10 @@ function validateMutationRequest(req: Request, bindHost: string): Response | nul
   }
   if (!JSON_BODY_METHODS.has(req.method)) return null;
   const contentType = req.headers.get("content-type")?.trim().toLowerCase() ?? "";
-  if (!contentType.startsWith("application/json")) {
-    return jsonResponse({ error: "Content-Type must be application/json" }, 415);
+  if (req.method === "POST" && url.pathname === "/api/uploads") {
+    return validateUploadContentHeaders(req, contentType);
   }
-  const contentLength = Number(req.headers.get("content-length") ?? "0");
-  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
-    return jsonResponse({ error: "Request body exceeds 1 MiB limit" }, 413);
-  }
-  return null;
+  return validateJsonContentHeaders(req, contentType);
 }
 
 type JsonBodyResult =
@@ -264,7 +313,135 @@ function handleStaticRoute(baseDir: string, req: Request, url: URL): Response | 
       }),
     });
   }
+  if (url.pathname === "/specimen-daylight.svg" || url.pathname === "/specimen-midnight.svg") {
+    const svg = url.pathname === "/specimen-daylight.svg" ? SPECIMEN_DAYLIGHT_SVG : SPECIMEN_MIDNIGHT_SVG;
+    return new Response(svg, {
+      status: 200,
+      headers: withSecurityHeaders({
+        "content-type": "image/svg+xml; charset=utf-8",
+        "cache-control": "public, max-age=86400",
+      }),
+    });
+  }
   return null;
+}
+
+function resolveUploadsDir(baseDir: string): string {
+  const dir = resolve(resolveDataDir(baseDir), "uploads");
+  if (!existsSync(dir)) {
+    mkdirSync(dir, { recursive: true });
+  }
+  return dir;
+}
+
+function resolveSafeUploadExtension(originalName: string, mimeRaw: string): string | null {
+  const ext = extname(originalName).toLowerCase();
+  if (ext && Object.prototype.hasOwnProperty.call(ALLOWED_UPLOAD_MIME_BY_EXT, ext)) {
+    return ext;
+  }
+  const cleanMime = mimeRaw.split(";")[0].trim().toLowerCase();
+  return ALLOWED_UPLOAD_EXT_BY_MIME[cleanMime] ?? null;
+}
+
+async function handleUploadPost(baseDir: string, req: Request): Promise<Response> {
+  let formData: FormData;
+  try {
+    formData = await req.formData();
+  } catch {
+    return jsonResponse({ error: "Malformed multipart upload" }, 400);
+  }
+  const entry = formData.get("file");
+  if (!(entry instanceof File)) {
+    return jsonResponse({ error: "file field is required" }, 400);
+  }
+  if (entry.size <= 0) {
+    return jsonResponse({ error: "Uploaded file is empty" }, 400);
+  }
+  if (entry.size > MAX_UPLOAD_BYTES) {
+    return jsonResponse({ error: "Upload exceeds 10 MiB limit" }, 413);
+  }
+  const ext = resolveSafeUploadExtension(entry.name || "", entry.type || "");
+  if (!ext) {
+    return jsonResponse({ error: "Unsupported file type (allowed: png, jpg, webp, gif, txt, md, json, pdf)" }, 415);
+  }
+  const uploadsDir = resolveUploadsDir(baseDir);
+  const storedName = `upl-${randomUUID().replace(/-/g, "").slice(0, 16)}${ext}`;
+  const destPath = resolve(uploadsDir, storedName);
+  const bytes = new Uint8Array(await entry.arrayBuffer());
+  writeFileSync(destPath, bytes);
+  const cleanOriginal = (entry.name || storedName).replace(/[\r\n\0/\\]+/g, "_").slice(0, 120);
+  return jsonResponse(
+    {
+      file: {
+        name: storedName,
+        originalName: cleanOriginal,
+        mimeType: ALLOWED_UPLOAD_MIME_BY_EXT[ext],
+        size: bytes.byteLength,
+        url: `/api/uploads/${storedName}`,
+        isImage: IMAGE_UPLOAD_EXTS.has(ext),
+      },
+    },
+    201,
+  );
+}
+
+function handleUploadGet(baseDir: string, rawName: string): Response {
+  let decodedName: string;
+  try {
+    decodedName = decodeURIComponent(rawName);
+  } catch {
+    return jsonResponse({ error: "Invalid upload filename" }, 400);
+  }
+  if (!SAFE_UPLOAD_NAME_RE.test(decodedName) || decodedName.includes("..")) {
+    return jsonResponse({ error: "Upload not found" }, 404);
+  }
+  const ext = extname(decodedName).toLowerCase();
+  const mimeType = ALLOWED_UPLOAD_MIME_BY_EXT[ext];
+  if (!mimeType) {
+    return jsonResponse({ error: "Upload not found" }, 404);
+  }
+  const uploadsDir = resolveUploadsDir(baseDir);
+  const targetPath = resolve(uploadsDir, decodedName);
+  if (!targetPath.startsWith(`${uploadsDir}/`) && !targetPath.startsWith(`${uploadsDir}\\`)) {
+    return jsonResponse({ error: "Upload not found" }, 404);
+  }
+  if (!existsSync(targetPath)) {
+    return jsonResponse({ error: "Upload not found" }, 404);
+  }
+  const stat = lstatSync(targetPath);
+  if (!stat.isFile() || stat.isSymbolicLink()) {
+    return jsonResponse({ error: "Upload not found" }, 404);
+  }
+  const disposition = IMAGE_UPLOAD_EXTS.has(ext) ? "inline" : `attachment; filename="${decodedName}"`;
+  return new Response(readFileSync(targetPath), {
+    status: 200,
+    headers: withSecurityHeaders({
+      "content-type": mimeType,
+      "content-disposition": disposition,
+      "content-security-policy": "default-src 'none'; sandbox",
+      "cache-control": "private, max-age=3600",
+    }),
+  });
+}
+
+async function handleUploadsRoute(baseDir: string, req: Request, url: URL): Promise<Response | null> {
+  if (url.pathname === "/api/uploads" && req.method === "POST") {
+    return handleUploadPost(baseDir, req);
+  }
+  if (url.pathname.startsWith("/api/uploads/") && req.method === "GET") {
+    const rawName = url.pathname.slice("/api/uploads/".length);
+    if (!rawName || rawName.includes("/") || rawName.includes("\\")) {
+      return jsonResponse({ error: "Upload not found" }, 404);
+    }
+    return handleUploadGet(baseDir, rawName);
+  }
+  return null;
+}
+
+function handleSearchRoute(store: GenerationStore, req: Request, url: URL): Response | null {
+  if (url.pathname !== "/api/search" || req.method !== "GET") return null;
+  const query = url.searchParams.get("q") ?? "";
+  return jsonResponse(store.searchWorkspace(query));
 }
 
 async function handleChatRoute(
@@ -296,6 +473,30 @@ async function handleRunnerRoute(
   if (!bodyRes.ok) return bodyRes.response;
   const task = typeof bodyRes.data.task === "string" ? bodyRes.data.task.trim() : "";
   return executeLocalRunnerTask(store, baseDir, task);
+}
+
+async function dispatchApiRoute(
+  store: GenerationStore,
+  updater: UpdateController,
+  config: ServerConfig,
+  req: Request,
+  url: URL,
+): Promise<Response | null> {
+  const routes: ReadonlyArray<() => Promise<Response | null> | Response | null> = [
+    () => handleUpdateRoute(updater, req, url, config.host),
+    () => handleSearchRoute(store, req, url),
+    () => handleUploadsRoute(config.baseDir, req, url),
+    () => handleTicketRoute(store, req, url),
+    () => handleSpaceRoute(store, req, url),
+    () => handleSkillRoute(config.baseDir, req, url),
+    () => handleChatRoute(store, config.baseDir, req, url),
+    () => handleRunnerRoute(store, config.baseDir, req, url),
+  ];
+  for (const route of routes) {
+    const res = await route();
+    if (res) return res;
+  }
+  return null;
 }
 
 export function startGenerationServer(config: ServerConfig): {
@@ -331,7 +532,7 @@ export function startGenerationServer(config: ServerConfig): {
       const url = new URL(req.url);
       const voiceRes = await handleVoiceRoute(config.baseDir, req, url, config.host);
       if (voiceRes) return voiceRes;
-      const guardRes = validateMutationRequest(req, config.host);
+      const guardRes = validateMutationRequest(req, url, config.host);
       if (guardRes) return guardRes;
       const staticRes = handleStaticRoute(config.baseDir, req, url);
       if (staticRes) return staticRes;
@@ -346,19 +547,8 @@ export function startGenerationServer(config: ServerConfig): {
           uptimeMs: Date.now() - startedAt,
         });
       }
-      const updateRes = await handleUpdateRoute(updater, req, url, config.host);
-      if (updateRes) return updateRes;
-      const ticketRes = await handleTicketRoute(store, req, url);
-      if (ticketRes) return ticketRes;
-      const spaceRes = await handleSpaceRoute(store, req, url);
-      if (spaceRes) return spaceRes;
-      const skillRes = handleSkillRoute(config.baseDir, req, url);
-      if (skillRes) return skillRes;
-      const chatRes = await handleChatRoute(store, config.baseDir, req, url);
-      if (chatRes) return chatRes;
-      const runnerRes = await handleRunnerRoute(store, config.baseDir, req, url);
-      if (runnerRes) return runnerRes;
-      return jsonResponse({ error: "Not found" }, 404);
+      const apiRes = await dispatchApiRoute(store, updater, config, req, url);
+      return apiRes ?? jsonResponse({ error: "Not found" }, 404);
     },
   });
   serverRef = server;

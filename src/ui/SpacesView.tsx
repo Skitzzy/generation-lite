@@ -1,12 +1,13 @@
 import * as React from "react";
-import { Button } from "@ui-sdk/react/button";
-import { Input } from "@ui-sdk/react/input";
-import {
-  SegmentedControl,
-  SegmentedControlIndicator,
-  SegmentedControlItem,
-} from "@ui-sdk/react/segmented-control";
 import { Textarea } from "@ui-sdk/react/textarea";
+import {
+  Button,
+  EmptyState,
+  Input,
+  SegmentedControl,
+  TaskCard,
+  type SegmentedOption,
+} from "../ui-kit/index.tsx";
 import {
   formatShortDate,
   formatTagLabel,
@@ -23,7 +24,12 @@ interface SpacesViewProps {
   readonly onDeleteNote: (space: SpaceKey, id: string) => Promise<void>;
 }
 
-const SPACES: readonly SpaceKey[] = ["brain", "health", "music", "projects"];
+const SPACE_OPTIONS: readonly SegmentedOption[] = [
+  { value: "brain", label: "Brain" },
+  { value: "health", label: "Health" },
+  { value: "music", label: "Music" },
+  { value: "projects", label: "Projects" },
+];
 
 export function SpacesView({
   activeSpace,
@@ -59,28 +65,20 @@ export function SpacesView({
     <section className="gl-section" aria-label="Local spaces">
       <div className="gl-toolbar">
         <SegmentedControl
-          className="gl-segmented"
           value={activeSpace}
+          options={SPACE_OPTIONS}
+          ariaLabel="Choose space"
           onValueChange={(value) => {
             if (value === "brain" || value === "health" || value === "music" || value === "projects") {
               onSelectSpace(value);
             }
           }}
-          aria-label="Choose space"
-        >
-          <SegmentedControlIndicator className="gl-segmented-indicator" />
-          {SPACES.map((key) => (
-            <SegmentedControlItem key={key} className="gl-segmented-item" value={key}>
-              {SPACE_LABELS[key]}
-            </SegmentedControlItem>
-          ))}
-        </SegmentedControl>
+        />
       </div>
 
       <form className="gl-card gl-note-form" onSubmit={(e) => void submitNote(e)}>
         <Input
-          ref={titleRef}
-          className="gl-input"
+          inputRef={titleRef}
           value={title}
           onValueChange={(val) => setTitle(val)}
           placeholder={`Capture a ${SPACE_LABELS[activeSpace]} note...`}
@@ -95,7 +93,7 @@ export function SpacesView({
           aria-label="Note details"
         />
         <div className="gl-note-form-footer">
-          <Button className="gl-btn gl-btn-lit" type="submit" disabled={saving}>
+          <Button variant="lit" type="submit" disabled={saving}>
             Save note
           </Button>
         </div>
@@ -103,27 +101,21 @@ export function SpacesView({
 
       <div className="gl-grid">
         {notes.map((note) => (
-          <article key={note.id} className="gl-card gl-ticket-card">
-            <div className="gl-card-meta">
-              <span className="gl-meta-text">{formatTagLabel(note.tags[0])}</span>
-              <span className="gl-meta-date">{formatShortDate(note.updatedAt)}</span>
-            </div>
-            <h2 className="gl-card-title">{note.title}</h2>
-            {note.body ? <p className="gl-card-body">{note.body}</p> : null}
-            <div className="gl-card-actions">
-              <Button
-                className="gl-btn gl-btn-ghost gl-push-right"
-                onClick={() => void onDeleteNote(note.space, note.id)}
-              >
-                Remove
-              </Button>
-            </div>
-          </article>
+          <TaskCard
+            key={note.id}
+            className="gl-ticket-card"
+            title={note.title}
+            summary={note.body}
+            statusLabel={formatTagLabel(note.tags[0])}
+            statusTone="open"
+            categoryLabel={SPACE_LABELS[note.space]}
+            timestampLabel={formatShortDate(note.updatedAt)}
+            secondaryActionLabel="Remove"
+            onSecondaryAction={() => void onDeleteNote(note.space, note.id)}
+          />
         ))}
         {notes.length === 0 ? (
-          <div className="gl-card gl-empty">
-            <p className="gl-card-body">No entries in {SPACE_LABELS[activeSpace]} yet.</p>
-          </div>
+          <EmptyState className="gl-grid-full" title={`No entries in ${SPACE_LABELS[activeSpace]} yet.`} />
         ) : null}
       </div>
     </section>

@@ -172,7 +172,12 @@ bun run upstream report-bug --title "Short summary" --body "Repro details"
 
 ---
 
-## Using Bundled Workflows With Your Agent
+## Using Bundled Workflows & Base UI Kit With Your Agent
 
 Every workflow lives under `skills/<workflow-name>/SKILL.md` with a machine-readable catalog at `skills/INDEX.json`.
-When the user asks for help with a task (for example, reviewing UI craft, setting up own-Cloudflare phone access, reporting an upstream bug, planning a feature, or comparing options), check `skills/INDEX.json` first and read the matching `SKILL.md` before starting work.
+When building new Spaces, views, or widgets for the user:
+1. Read `src/ui-kit/REGISTRY.json` first and import primitives, chat palette blocks, and portable elements from `src/ui-kit/index.tsx` instead of duplicating CSS or raw HTML controls.
+2. Style with `--gl-*` tokens from `src/ui-kit/tokens.css` so Light (Daylight Precision) and Dark (Midnight Glass) polarity stay automatic.
+3. Emit structured chat responses inside fenced ```gl-ui JSON blocks (`quick_replies`, `pill_strip`, `link_cards`, `metric_strip`, `status_cards`, `comparison_table`, `callout`, `media_carousel`).
+4. After UI edits, run `bun run build:ui` and inspect the live **UI Kit** tab alongside your Space at desktop (`1440x900`) and mobile (`390x844`).
+5. When starting any task (UI craft, phone access, upstream bug reports, planning, or comparisons), check `skills/INDEX.json` and read the matching `SKILL.md` first.

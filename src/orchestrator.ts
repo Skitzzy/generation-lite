@@ -48,7 +48,103 @@ function handleSkillsCommand(baseDir: string, rest: string): string {
 function handleStatusCommand(store: GenerationStore, baseDir: string): string {
   const stats = store.getStats();
   const skillCount = listBundledSkills(baseDir).length;
-  return `Local workspace status: ${stats.openTickets} open ticket(s) (${stats.tickets} total), ${stats.notes} Space note(s), ${skillCount} bundled workflow(s).`;
+  const palettePayload = JSON.stringify({
+    blocks: [
+      {
+        type: "metric_strip",
+        title: "Workspace Summary",
+        items: [
+          { label: "Open Tasks", value: String(stats.openTickets), tone: "accent" },
+          { label: "Total Tasks", value: String(stats.tickets), tone: "neutral" },
+          { label: "Space Notes", value: String(stats.notes), tone: "success" },
+          { label: "Workflows", value: String(skillCount), tone: "neutral" },
+        ],
+      },
+      {
+        type: "quick_replies",
+        prompt: "Next action",
+        options: [
+          { id: "palette", label: "Show UI Palette", value: "/palette", recommended: true },
+          { id: "skills", label: "List Workflows", value: "/skills" },
+          { id: "help", label: "Show Commands", value: "/help" },
+        ],
+      },
+    ],
+  });
+  return [
+    `Local workspace status: ${stats.openTickets} open ticket(s) (${stats.tickets} total), ${stats.notes} Space note(s), ${skillCount} bundled workflow(s).`,
+    "",
+    "```gl-ui",
+    palettePayload,
+    "```",
+  ].join("\n");
+}
+
+function handlePaletteCommand(store: GenerationStore, baseDir: string): string {
+  const stats = store.getStats();
+  const skillCount = listBundledSkills(baseDir).length;
+  const payload = JSON.stringify({
+    blocks: [
+      {
+        type: "pill_strip",
+        title: "Runtime Telemetry",
+        items: [
+          { label: "SQLite", value: "WAL Ready", tone: "success" },
+          { label: "Workflows", value: String(skillCount), tone: "accent" },
+          { label: "Uploads", value: "Local Disk", tone: "neutral" },
+        ],
+      },
+      {
+        type: "status_cards",
+        title: "Local Stack",
+        items: [
+          { title: "SQLite Store", status: "Online", detail: `${stats.tickets} tickets, ${stats.notes} notes`, tone: "success" },
+          { title: "Base UI Kit", status: "Bundled", detail: "src/ui-kit/index.tsx + REGISTRY.json", tone: "accent" },
+        ],
+      },
+      {
+        type: "comparison_table",
+        title: "Built-in Commands",
+        columns: ["Command", "Action", "Storage"],
+        rows: [
+          { cells: ["/status", "Workspace metrics + quick replies", "Local SQLite"] },
+          { cells: ["/ticket <title>", "Add task to Board", "Local SQLite"] },
+          { cells: ["/skills", `Browse ${skillCount} workflows`, "Local disk"] },
+        ],
+      },
+      {
+        type: "link_cards",
+        title: "Workspace Links",
+        items: [
+          { title: "Local Health API", url: "/api/health", description: "Live JSON workspace stats" },
+          { title: "Generation Lite Repo", url: "https://github.com/Skitzzy/generation-lite", description: "Source and releases" },
+        ],
+      },
+      {
+        type: "callout",
+        tone: "info",
+        title: "Emit Inline UI Blocks",
+        body: "Wrap JSON in a fenced gl-ui block to render quick_replies, pill_strip, link_cards, metric_strip, status_cards, comparison_table, callout, or media_carousel.",
+      },
+      {
+        type: "media_carousel",
+        title: "Theme Specimens",
+        items: [
+          { kind: "image", src: "/specimen-daylight.svg", alt: "Daylight Precision light preview", caption: "Daylight Precision (Light)" },
+          { kind: "image", src: "/specimen-midnight.svg", alt: "Midnight Glass dark preview", caption: "Midnight Glass (Dark)" },
+        ],
+      },
+      {
+        type: "quick_replies",
+        prompt: "Try another command",
+        options: [
+          { id: "status", label: "Refresh Status", value: "/status", recommended: true },
+          { id: "skills", label: "Browse Skills", value: "/skills" },
+        ],
+      },
+    ],
+  });
+  return ["Interactive chat palette preview (all 8 elements):", "", "```gl-ui", payload, "```"].join("\n");
 }
 
 export function processOrchestratorMessage(
@@ -74,10 +170,14 @@ export function processOrchestratorMessage(
     const replyText = handleSkillsCommand(baseDir, text.slice(7));
     return { userMessage, assistantMessage: store.addMessage("orchestrator", replyText, null) };
   }
+  if (lower === "/palette") {
+    const replyText = handlePaletteCommand(store, baseDir);
+    return { userMessage, assistantMessage: store.addMessage("orchestrator", replyText, null) };
+  }
   if (lower === "/status" || lower === "/help") {
     const replyText =
       lower === "/help"
-        ? "Commands: /status, /ticket <title>, /note <space> <title>, /skills [query]. Everything stays 100% local in SQLite."
+        ? "Commands: /status, /palette, /ticket <title>, /note <space> <title>, /skills [query]. Everything stays 100% local in SQLite."
         : handleStatusCommand(store, baseDir);
     return { userMessage, assistantMessage: store.addMessage("orchestrator", replyText, null) };
   }
@@ -88,6 +188,6 @@ export function processOrchestratorMessage(
       ? ` Relevant bundled workflows: ${matchingSkills.map((s) => s.name).join(", ")}.`
       : "";
   const stats = store.getStats();
-  const replyText = `Logged locally. You currently have ${stats.openTickets} open ticket(s) and ${stats.notes} Space note(s). Use /ticket or /note to capture work directly.${hint}`;
+  const replyText = `Logged locally. You currently have ${stats.openTickets} open ticket(s) and ${stats.notes} Space note(s). Use /status, /palette, /ticket, or /note to work directly from chat.${hint}`;
   return { userMessage, assistantMessage: store.addMessage("orchestrator", replyText, null) };
 }
