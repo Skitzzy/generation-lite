@@ -46,7 +46,7 @@ const JSON_BODY_METHODS = new Set(["POST", "PATCH"]);
 const ALLOWED_FETCH_SITES = new Set(["same-origin", "same-site", "none"]);
 
 const FAVICON_SVG =
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" stroke="#0e131a" stroke-width="1.8" fill="#ffffff"/><circle cx="12" cy="12" r="3.5" fill="#2f6bff"/></svg>';
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><style>.t{fill:#D9E2EA}.halo{fill:#9BB1C4;opacity:1}.core{fill:#46617A;opacity:1}@media (prefers-color-scheme:dark){.t{fill:#3A4552}.halo{fill:#7F97AD;opacity:1}.core{fill:#C0D4E5;opacity:1}}</style><rect class="t" width="100" height="100" rx="20"/><circle class="halo" cx="50" cy="50" r="45"/><circle class="core" cx="50" cy="59.5" r="27"/></svg>';
 
 const SPECIMEN_DAYLIGHT_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none"><rect width="640" height="360" fill="#f6f7f9"/><rect x="36" y="32" width="568" height="296" rx="18" fill="#ffffff" stroke="#dfe4ec" stroke-width="2"/><rect x="64" y="64" width="220" height="20" rx="6" fill="#0e131a"/><rect x="64" y="100" width="320" height="12" rx="6" fill="#c5cedb"/><rect x="64" y="142" width="160" height="140" rx="12" fill="#edf0f5"/><rect x="240" y="142" width="160" height="140" rx="12" fill="#edf0f5"/><rect x="416" y="142" width="160" height="140" rx="12" fill="#1e4ed8"/><circle cx="496" cy="212" r="24" fill="#ffffff" fill-opacity="0.22"/></svg>';

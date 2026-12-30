@@ -1663,6 +1663,26 @@
 
 /* Generation Lite — Single-Rail Shell & View Layout Stylesheet (consumes src/ui-kit/*) */
 
+:root {
+  --gl-mark-halo: #9BB1C4;
+  --gl-mark-core: #46617A;
+  --gl-mark-ring: 0.55;
+}
+
+:root[data-theme="dark"] {
+  --gl-mark-halo: #7F97AD;
+  --gl-mark-core: #C0D4E5;
+  --gl-mark-ring: 0.42;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --gl-mark-halo: #7F97AD;
+    --gl-mark-core: #C0D4E5;
+    --gl-mark-ring: 0.42;
+  }
+}
+
 *,
 *::before,
 *::after {

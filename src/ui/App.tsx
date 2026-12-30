@@ -63,12 +63,12 @@ function BrandMark(): React.JSX.Element {
       className="gl-brand-icon"
       width="20"
       height="20"
-      viewBox="0 0 24 24"
-      fill="none"
+      viewBox="11 11 78 78"
       aria-hidden="true"
     >
-      <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" stroke="currentColor" strokeWidth="1.8" />
-      <circle cx="12" cy="12" r="3.5" fill="var(--gl-dot-active)" />
+      <circle cx="50" cy="50" r="37" fill="var(--gl-mark-halo)" opacity="var(--gl-mark-ring)" />
+      <circle cx="50" cy="57.5" r="25" fill="var(--gl-mark-core)" opacity="0.42" />
+      <circle cx="50" cy="65" r="13" fill="var(--gl-mark-core)" />
     </svg>
   );
 }
