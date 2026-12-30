@@ -1,0 +1,101 @@
+{
+  "count": 16,
+  "skills": [
+    {
+      "name": "ask-then-build",
+      "category": "Engineering",
+      "description": "Surface real architectural trade-offs one at a time and settle them before writing implementation code.",
+      "path": "skills/ask-then-build/SKILL.md"
+    },
+    {
+      "name": "clear-writing",
+      "category": "Writing",
+      "description": "Edit updates, explainers, and proposals into clear, direct prose free of jargon and filler.",
+      "path": "skills/clear-writing/SKILL.md"
+    },
+    {
+      "name": "codebase-improvement",
+      "category": "Engineering",
+      "description": "Run an evidence-gated improvement pass over an existing codebase for clarity, speed, cost, and tests.",
+      "path": "skills/codebase-improvement/SKILL.md"
+    },
+    {
+      "name": "decision-comparison",
+      "category": "Engineering",
+      "description": "Compare competing technical, vendor, or purchase options with honest baselines and exact numbers.",
+      "path": "skills/decision-comparison/SKILL.md"
+    },
+    {
+      "name": "feature-ab-testing",
+      "category": "Engineering",
+      "description": "Structure reversible A/B experiments with sticky variant selection and clear decision criteria.",
+      "path": "skills/feature-ab-testing/SKILL.md"
+    },
+    {
+      "name": "milestone-review",
+      "category": "Engineering",
+      "description": "Execute multi-stage plans as reviewed milestones with an explicit verification gate before moving on.",
+      "path": "skills/milestone-review/SKILL.md"
+    },
+    {
+      "name": "second-brain-capture",
+      "category": "Brain",
+      "description": "Capture links, documents, and raw ideas into a local Markdown inbox with clean searchable metadata.",
+      "path": "skills/second-brain-capture/SKILL.md"
+    },
+    {
+      "name": "second-brain-query",
+      "category": "Brain",
+      "description": "Answer questions from your local Markdown notes with exact file citations and file back useful syntheses.",
+      "path": "skills/second-brain-query/SKILL.md"
+    },
+    {
+      "name": "second-brain-review",
+      "category": "Brain",
+      "description": "Run a spaced-repetition review session over your local notes to reinforce concepts and prune stale facts.",
+      "path": "skills/second-brain-review/SKILL.md"
+    },
+    {
+      "name": "second-brain-track",
+      "category": "Brain",
+      "description": "Log daily habits, workouts, sleep, and mood in local Markdown notes and summarize trends over time.",
+      "path": "skills/second-brain-track/SKILL.md"
+    },
+    {
+      "name": "style-exploration",
+      "category": "Design",
+      "description": "Compare multiple genuinely divergent, token-driven visual directions side by side before locking one.",
+      "path": "skills/style-exploration/SKILL.md"
+    },
+    {
+      "name": "theory-of-mind",
+      "category": "Engineering",
+      "description": "Author code, docs, and handoffs so a cold reader has every needed fact without hidden session history.",
+      "path": "skills/theory-of-mind/SKILL.md"
+    },
+    {
+      "name": "ui-craft-polish",
+      "category": "Design",
+      "description": "Audit and refine web interfaces on desktop and mobile to eliminate clutter, overflow, and layout defects.",
+      "path": "skills/ui-craft-polish/SKILL.md"
+    },
+    {
+      "name": "user-flow-design",
+      "category": "Design",
+      "description": "Map real user journeys from first-run entry through edge cases and verify every interactive state end to end.",
+      "path": "skills/user-flow-design/SKILL.md"
+    },
+    {
+      "name": "verification-loop",
+      "category": "Engineering",
+      "description": "Design and run repeatable black-box verification checks so changes prove themselves end to end.",
+      "path": "skills/verification-loop/SKILL.md"
+    },
+    {
+      "name": "web-research",
+      "category": "Writing",
+      "description": "Run structured multi-source web research, cross-check primary sources, and report with citations.",
+      "path": "skills/web-research/SKILL.md"
+    }
+  ]
+}

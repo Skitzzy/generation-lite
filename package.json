@@ -1,0 +1,27 @@
+{
+  "name": "generation-lite",
+  "version": "1.0.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "description": "100% local-first Generation workspace on SQLite with bundled general workflows.",
+  "scripts": {
+    "init": "bun src/cli-init.ts",
+    "dev": "bun src/server.ts",
+    "start": "bun src/server.ts",
+    "build:ui": "bun src/build-ui.ts",
+    "test": "bun src/verify-local.ts"
+  },
+  "dependencies": {
+    "@ui-sdk/core": "0.1.0-beta.17",
+    "@ui-sdk/react": "0.1.0-beta.17",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.8.0"
+  }
+}

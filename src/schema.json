@@ -1,0 +1,57 @@
+{
+  "tables": [
+    {
+      "name": "tickets",
+      "columns": [
+        "id TEXT PRIMARY KEY",
+        "title TEXT NOT NULL",
+        "summary TEXT NOT NULL DEFAULT ''",
+        "status TEXT NOT NULL DEFAULT 'open'",
+        "priority INTEGER NOT NULL DEFAULT 2",
+        "space TEXT NOT NULL DEFAULT 'brain'",
+        "created_at TEXT NOT NULL",
+        "updated_at TEXT NOT NULL"
+      ]
+    },
+    {
+      "name": "messages",
+      "columns": [
+        "id TEXT PRIMARY KEY",
+        "role TEXT NOT NULL",
+        "content TEXT NOT NULL",
+        "ticket_id TEXT",
+        "created_at TEXT NOT NULL"
+      ]
+    },
+    {
+      "name": "space_notes",
+      "columns": [
+        "id TEXT PRIMARY KEY",
+        "space TEXT NOT NULL",
+        "title TEXT NOT NULL",
+        "body TEXT NOT NULL DEFAULT ''",
+        "tags_json TEXT NOT NULL DEFAULT '[]'",
+        "created_at TEXT NOT NULL",
+        "updated_at TEXT NOT NULL"
+      ]
+    },
+    {
+      "name": "runner_runs",
+      "columns": [
+        "id TEXT PRIMARY KEY",
+        "task TEXT NOT NULL",
+        "status TEXT NOT NULL",
+        "exit_code INTEGER NOT NULL",
+        "output TEXT NOT NULL DEFAULT ''",
+        "created_at TEXT NOT NULL"
+      ]
+    },
+    {
+      "name": "settings",
+      "columns": [
+        "key TEXT PRIMARY KEY",
+        "value TEXT NOT NULL"
+      ]
+    }
+  ]
+}
